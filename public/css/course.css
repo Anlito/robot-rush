@@ -207,3 +207,55 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--encr
 #vue-lobby, #vue-fin {
   background: linear-gradient(rgba(245, 242, 234, .8), rgba(245, 242, 234, .68)), url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat;
 }
+
+/* Ambiances de saison : le fond du thème (s'il a été déposé) passe devant le fond standard, avec une teinte */
+body[data-ambiance="noel"] #vue-lobby, body[data-ambiance="noel"] #vue-fin {
+  background: linear-gradient(rgba(224, 242, 254, .78), rgba(240, 249, 255, .7)), url('/assets/visuels/noel/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+body[data-ambiance="halloween"] #vue-lobby, body[data-ambiance="halloween"] #vue-fin {
+  background: linear-gradient(rgba(253, 186, 116, .72), rgba(167, 139, 250, .7)), url('/assets/visuels/halloween/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+body[data-ambiance="paques"] #vue-lobby, body[data-ambiance="paques"] #vue-fin {
+  background: linear-gradient(rgba(252, 231, 243, .76), rgba(236, 252, 203, .68)), url('/assets/visuels/paques/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+body[data-ambiance="ete"] #vue-lobby, body[data-ambiance="ete"] #vue-fin {
+  background: linear-gradient(rgba(254, 249, 195, .76), rgba(224, 242, 254, .68)), url('/assets/visuels/ete/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+/* Bandeau du haut aux couleurs de la saison */
+body[data-ambiance="noel"] .barre { box-shadow: inset 0 -6px 0 #E0362C, inset 0 -12px 0 #16A34A; }
+body[data-ambiance="halloween"] .barre { box-shadow: inset 0 -6px 0 #F97316, inset 0 -12px 0 #6D28D9; }
+body[data-ambiance="paques"] .barre { box-shadow: inset 0 -6px 0 #F9A8D4, inset 0 -12px 0 #A3E635; }
+body[data-ambiance="ete"] .barre { box-shadow: inset 0 -6px 0 #FACC15, inset 0 -12px 0 #38BDF8; }
+
+/* Pistes de saison : texture ChatGPT (assets/visuels/<saison>/piste.webp, bande horizontale qui se répète)
+   par-dessus un motif dessiné en CSS qui sert de rendu par défaut. */
+body[data-ambiance="noel"] { --piste: #EAF6FF; --graduation: #BFDDF3; }
+body[data-ambiance="noel"] #vue-course { background: linear-gradient(#F0F9FF, #E0F2FE); }
+body[data-ambiance="noel"] .piste {
+  background: url('/assets/visuels/noel/piste.webp') left center / auto 100% repeat-x,
+    radial-gradient(circle at 20% 30%, #fff 0 3px, transparent 4px) 0 0 / 70px 60px,
+    radial-gradient(circle at 70% 70%, #fff 0 2px, transparent 3px) 0 0 / 50px 44px,
+    linear-gradient(#F8FCFF, #DCEFFD);
+  box-shadow: inset 0 8px 0 -2px #fff, inset 0 -10px 0 -4px #fff; }
+body[data-ambiance="noel"] .couloir { border-image: repeating-linear-gradient(-45deg, #E0362C 0 10px, #fff 10px 20px) 3; border-width: 4px; }
+
+body[data-ambiance="halloween"] { --piste: #2E1A47; --graduation: rgba(249, 115, 22, .35); }
+body[data-ambiance="halloween"] #vue-course { background: linear-gradient(#1F1033, #3B1F5C); }
+body[data-ambiance="halloween"] .piste {
+  background: url('/assets/visuels/halloween/piste.webp') left center / auto 100% repeat-x,
+    radial-gradient(ellipse at 30% 100%, rgba(196, 181, 253, .35), transparent 60%),
+    radial-gradient(ellipse at 80% 0%, rgba(249, 115, 22, .25), transparent 55%),
+    linear-gradient(#3B1F5C, #24123A); }
+body[data-ambiance="halloween"] .carte { background: #FFF7ED; }
+
+body[data-ambiance="paques"] { --piste: #DCFCE7; --graduation: #A7E3B5; }
+body[data-ambiance="paques"] #vue-course { background: linear-gradient(#FDF2F8, #ECFCCB); }
+body[data-ambiance="paques"] .piste {
+  background: url('/assets/visuels/paques/piste.webp') left center / auto 100% repeat-x,
+    radial-gradient(circle at 25% 25%, #F9A8D4 0 4px, transparent 5px) 0 0 / 90px 70px,
+    radial-gradient(circle at 75% 70%, #FDE68A 0 4px, transparent 5px) 0 0 / 110px 64px,
+    linear-gradient(#D9F99D, #BBF7D0); }
+
+body[data-ambiance="ete"] { --piste: #FDE9B5; --graduation: #E8C77D; }
+body[data-ambiance="ete"] #vue-course { background: linear-gradient(#E0F2FE, #FEF9C3); }
+body[data-ambiance="ete"] .piste {
+  background: url('/assets/visuels/ete/piste.webp') left center / auto 100% repeat-x,
+    linear-gradient(transparent 82%, #7DD3FC 82% 88%, #38BDF8 88%),
+    radial-gradient(circle at 40% 40%, #F5D78E 0 2px, transparent 3px) 0 0 / 24px 20px,
+    linear-gradient(#FEF3C7, #FCD98A); }

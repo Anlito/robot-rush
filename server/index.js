@@ -16,6 +16,7 @@ process.on('uncaughtException', (e) => {
 
 const http = require('node:http');
 const path = require('node:path');
+const fs = require('node:fs');
 const crypto = require('node:crypto');
 const express = require('express');
 const { Server } = require('socket.io');
@@ -28,7 +29,7 @@ const { TYPES } = require('./types');
 const blocs = require('./blocs');
 const images = require('./images');
 const { nettoyerPaires, genreDe } = require('./paires');
-const { PAIRES_FARCES, PAIRES_CHANTIER, EQUIPES } = require('./constantes');
+const { PAIRES_FARCES, PAIRES_CHANTIER, EQUIPES, AMBIANCES } = require('./constantes');
 const stockage = require('./stockage');
 const reseau = require('./reseau');
 
@@ -216,13 +217,28 @@ const afficherQr = () => config.afficherQr !== false;
 // Historique des parties : bilan enregistré à chaque fin de partie (équipes et questions, sans pseudo).
 const historique = creerHistorique({ stockage });
 const vueHistorique = () => ({ parties: historique.liste(), classes: historique.classes() });
-function vueCourse() { return { ...partie.vuePublique({ avecCodes: true, avecEleves: true }), adresse: adresse(), afficherQr: afficherQr() }; }
-function vueAdmin() { return { ...partie.vueAdmin(), adresse: adresse(), afficherQr: afficherQr(),
+// Ambiance de saison (Noël, Halloween…) : décor et images propres au thème quand elles existent.
+// Les images déposées dans public/assets/visuels/<ambiance>/ sont listées une fois (le navigateur ne cherche pas les absentes).
+const fichiersAmbiance = new Map();
+function vueAmbiance() {
+  const id = AMBIANCES[config.ambiance] ? config.ambiance : 'classique';
+  if (!fichiersAmbiance.has(id)) {
+    let fichiers = [];
+    try {
+      fichiers = fs.readdirSync(path.join(PUBLIC, 'assets', 'visuels', id)).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
+    } catch { /* pas encore d'images pour ce thème */ }
+    fichiersAmbiance.set(id, fichiers);
+  }
+  return { id, nom: AMBIANCES[id].nom, fichiers: id === 'classique' ? [] : fichiersAmbiance.get(id) };
+}
+
+function vueCourse() { return { ...partie.vuePublique({ avecCodes: true, avecEleves: true }), adresse: adresse(), afficherQr: afficherQr(), ambiance: vueAmbiance() }; }
+function vueAdmin() { return { ...partie.vueAdmin(), adresse: adresse(), afficherQr: afficherQr(), ambiance: vueAmbiance(),
   classe: config.classe || '', titrePartie: config.titrePartie || '' }; }
 
 /** Vue des élèves : fil réduit, paires obstacle / solution seulement quand elles changent (le navigateur garde les précédentes). */
 function vueEleves({ complete = false } = {}) {
-  const vue = partie.vuePublique({ fil: 5 });
+  const vue = { ...partie.vuePublique({ fil: 5 }), ambiance: vueAmbiance() };
   const paires = JSON.stringify(vue.paires);
   if (!complete && paires === dernieresPaires) delete vue.paires;
   if (!complete) dernieresPaires = paires;
@@ -317,6 +333,7 @@ function donneesAdmin() {
       const types = new Set(p.questions.map((id) => (banque.question(id) || {}).type).filter(Boolean));
       return { id: p.id, nom: p.nom, nb: p.questions.length, nbTypes: types.size, reglages: p.reglages };
     }),
+    ambiances: Object.entries(AMBIANCES).map(([id, a]) => ({ id, nom: a.nom })),
     modelesEquipes: EQUIPES.map(({ nom, couleur, symbole }) => ({ nom, couleur, symbole })),
     motDePasseParDefaut: MOT_DE_PASSE === 'robot',
     hebergement: CONFIG_SERVEUR.hebergement,
@@ -332,7 +349,8 @@ function vueBanque() {
       obstacle: { ...p.obstacle, genre: genreDe(p.obstacle) },
       solution: { ...p.solution, genre: genreDe(p.solution) },
     })),
-    themesPaires: Object.fromEntries(Object.entries({ farces: PAIRES_FARCES, chantier: PAIRES_CHANTIER }).map(([nom, l]) => [nom,
+    themesPaires: Object.fromEntries(Object.entries({ farces: PAIRES_FARCES, chantier: PAIRES_CHANTIER,
+      ...Object.fromEntries(Object.entries(AMBIANCES).filter(([id]) => id !== 'classique').map(([id, a]) => [id, a.paires])) }).map(([nom, l]) => [nom,
       l.map((p) => ({ obstacle: { ...p.obstacle, genre: genreDe(p.obstacle) }, solution: { ...p.solution, genre: genreDe(p.solution) } }))])),
     blocsDisponibles: blocs.BLOCS_DISPONIBLES,
     niveaux: NIVEAUX,
@@ -434,6 +452,15 @@ io.on('connection', (socket) => {
     gerer(socket, 'nouvellePartie', ({ garderEquipes }) => {
       partie.nouvellePartie({ garderEquipes });
       rafraichirPartie(); // questions modifiées pendant la course : prises en compte maintenant
+    });
+    // Ambiance de saison : décor + obstacles et solutions du thème (modifiables ensuite dans « Obstacles et solutions »).
+    gerer(socket, 'ambiance', ({ id }) => {
+      if (!AMBIANCES[id]) throw new ErreurBanque('Ambiance inconnue.');
+      if (partie.etat !== 'lobby') throw new ErreurBanque("L'ambiance se choisit avant le départ de la course.");
+      config.ambiance = id;
+      partie.configurer({ paires: JSON.parse(JSON.stringify(AMBIANCES[id].paires)) });
+      sauverConfig();
+      banqueModifiee();
     });
     gerer(socket, 'paires', ({ paires }) => {
       if (partie.etat !== 'lobby') throw new ErreurBanque('Les obstacles se modifient avant le départ de la course.');
