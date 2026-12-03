@@ -327,3 +327,7 @@ body { min-width: 1024px; }
 
 /* Visuel ChatGPT : la salle de techno derrière la carte de connexion */
 #ecran-connexion { background: linear-gradient(rgba(37, 99, 235, .55), rgba(37, 99, 235, .35)), url('/assets/visuels/fond-piste.webp') center / cover no-repeat #2563EB; }
+body[data-ambiance="noel"] #ecran-connexion { background: linear-gradient(rgba(22, 101, 52, .6), rgba(185, 28, 28, .45)), url('/assets/visuels/noel/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #166534; }
+body[data-ambiance="halloween"] #ecran-connexion { background: linear-gradient(rgba(76, 29, 149, .65), rgba(234, 88, 12, .45)), url('/assets/visuels/halloween/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #4C1D95; }
+body[data-ambiance="paques"] #ecran-connexion { background: linear-gradient(rgba(219, 39, 119, .45), rgba(101, 163, 13, .4)), url('/assets/visuels/paques/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #DB2777; }
+body[data-ambiance="ete"] #ecran-connexion { background: linear-gradient(rgba(2, 132, 199, .5), rgba(250, 204, 21, .4)), url('/assets/visuels/ete/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #0284C7; }

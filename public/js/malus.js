@@ -92,13 +92,21 @@ RR.ecranMalus = (() => {
       const places = PLACES;
       return places.map(([x, y, t], i) => `<div class="morceau" style="left:${x}%;top:${y}%;animation-delay:${i * 70}ms">${tache('#8B5A2B', '#5C3A1A', t, { brillance: false })}</div>`).join('');
     },
+    // Saisons : éclaboussures colorées pour la neige, le chocolat et la bombe à eau ; les autres obstacles se collent en icônes.
+    'boule-neige'() { return taches('#FFFFFF', '#BAE6FD'); },
+    chocolat() { return taches('#7C4A1E', '#4A2B10'); },
+    'bombe-eau'() { return taches('#7DD3FC', '#0369A1'); },
     trou() { return '<div class="vignette-trou"></div>'; },
     mur() { return '<div class="briques haut"></div><div class="briques bas"></div>'; },
     rocher() {
       return [[-3, -6, 0], [88, -8, 90], [-4, 76, 270]].map(([x, y, r]) => `<div class="morceau" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">${RR.icone('rocher', 180)}</div>`).join('');
     },
   };
-  const decorGenerique = () => '<div class="ruban-chantier haut"></div><div class="ruban-chantier bas"></div>';
+  const taches = (couleur, bord) => PLACES.map(([x, y, t], i) => `<div class="morceau" style="left:${x}%;top:${y}%;animation-delay:${i * 70}ms">${tache(couleur, bord, t)}</div>`).join('');
+  // Obstacle sans décor dédié (saisons, paires du professeur) : son icône collée sur les bords de l'écran.
+  const decorGenerique = (id) => (RR.iconeConnue(id)
+    ? PLACES.map(([x, y, t], i) => `<div class="morceau" style="left:${x + 4}%;top:${y + (y < 0 ? 8 : 0)}%;transform:rotate(${(i % 2 ? 1 : -1) * (10 + i * 7)}deg);animation-delay:${i * 80}ms">${RR.icone(id, Math.round(t * 0.6))}</div>`).join('')
+    : '<div class="ruban-chantier haut"></div><div class="ruban-chantier bas"></div>');
 
   /** Met à jour les traces sur les bords : id d'obstacle (équipe bloquée) ou null (libre). */
   function majBlocage(id) {
@@ -124,7 +132,7 @@ RR.ecranMalus = (() => {
       calque.style.top = bandeau ? `${Math.round(bandeau.getBoundingClientRect().bottom)}px` : '0';
       const d = document.createElement('div');
       d.className = `decor decor-${DECORS[id] ? id : 'generique'}`;
-      d.innerHTML = (DECORS[id] || decorGenerique)();
+      d.innerHTML = DECORS[id] ? DECORS[id]() : decorGenerique(id);
       calque.appendChild(d);
     }
     document.body.classList.toggle('sous-malus', Boolean(id));

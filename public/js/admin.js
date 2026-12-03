@@ -142,7 +142,7 @@
       el('.aide-connexion').hidden = Boolean(d.hebergement);
       remplirParcours();
     });
-    socket.on('etat', (e) => { etat = e; afficher(); });
+    socket.on('etat', (e) => { etat = e; RR.ambiance(e.ambiance, { decor: false }); afficher(); });
     socket.on('banque', (b) => { Admin.banque = b; for (const f of ecouteursBanque) f(b); });
     for (const [nom, fn] of ecouteurs) socket.on(nom, fn);
     socket.on('disconnect', () => message('Connexion au serveur perdue… reconnexion en cours. Vérifiez que la fenêtre Robot Rush est toujours ouverte sur ce PC.', true));
@@ -201,6 +201,15 @@
     if (aRetirer && !confirm(`${aRetirer} élève(s) des équipes supprimées devront se reconnecter avec un nouveau code. Continuer ?`)) return;
     configurer({ nbEquipes: n });
   });
+  // Ambiance de saison : décor + obstacles et solutions du thème.
+  el('#ambiances').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-ambiance]');
+    if (!b || b.disabled || b.classList.contains('actif')) return;
+    const e = el('#erreur-config');
+    e.hidden = true;
+    const r = await envoyer('ambiance', { id: b.dataset.ambiance });
+    if (!r.ok) { e.hidden = false; e.textContent = r.erreur; }
+  });
   // Couleurs : un clic ajoute le robot à la course (en dernière position) ou l'en retire.
   el('#couleurs-equipes').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-nom]');
@@ -258,6 +267,12 @@
       b.classList.toggle('actif', Number(b.dataset.n) === etat.equipes.length);
       b.disabled = !lobby;
     });
+    const IMAGES_AMBIANCE = { classique: '🤖', noel: '🎄', halloween: '🎃', paques: '🐣', ete: '🏖️' };
+    el('#ambiances').innerHTML = (donnees.ambiances || []).map((a) => {
+      const actif = etat.ambiance && etat.ambiance.id === a.id;
+      return `<button type="button" data-ambiance="${esc(a.id)}" class="${actif ? 'actif' : ''}" aria-pressed="${actif}" ${lobby ? '' : 'disabled'}>
+        <span class="emoji-ambiance" aria-hidden="true">${IMAGES_AMBIANCE[a.id] || '✨'}</span><span>${esc(a.nom)}</span></button>`;
+    }).join('');
     const choisis = etat.equipes.map((e) => e.nom);
     el('#couleurs-equipes').innerHTML = (donnees.modelesEquipes || []).map((m) => {
       const actif = choisis.includes(m.nom);
