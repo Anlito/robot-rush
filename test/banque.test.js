@@ -123,7 +123,7 @@ test('export d\'un seul parcours : seulement ses questions', () => {
 
 test('paires : formes déduites du genre, identifiants gardés, au moins 2', () => {
   const { nettoyerPaires, genreDe } = require('../server/paires');
-  const { PAIRES_DEFAUT } = require('../server/constantes');
+  const { PAIRES_CHANTIER, PAIRES_FARCES } = require('../server/constantes');
   const erreur = (m) => { throw new Error(m); };
   const p = nettoyerPaires([
     { obstacle: { id: 'trou', nom: 'Trou', genre: 'm' }, solution: { id: 'pont', nom: 'pont', genre: 'm' } },
@@ -136,9 +136,17 @@ test('paires : formes déduites du genre, identifiants gardés, au moins 2', () 
   assert.deepEqual([p[1].solution.un, p[1].solution.le, p[1].solution.sa], ['une échelle', "l'échelle", 'son échelle']);
   assert.deepEqual([p[2].obstacle.un, p[2].solution.sa], ['du sable', 'ses chenilles']);
   assert.throws(() => nettoyerPaires([p[0]], erreur), /au moins 2/);
-  // Les paires par défaut se relisent avec le bon genre.
-  assert.deepEqual(PAIRES_DEFAUT.map((x) => genreDe(x.solution)), ['m', 'f', 'f', 'pl']);
-  assert.equal(genreDe(PAIRES_DEFAUT[3].obstacle), 'part-f');
+  // Les paires des deux thèmes se relisent avec le bon genre.
+  assert.deepEqual(PAIRES_CHANTIER.map((x) => genreDe(x.solution)), ['m', 'f', 'f', 'pl']);
+  assert.equal(genreDe(PAIRES_CHANTIER[3].obstacle), 'part-f');
+  assert.deepEqual(PAIRES_FARCES.map((x) => genreDe(x.obstacle)), ['f', 'part-m', 'f', 'm']);
+  assert.deepEqual(PAIRES_FARCES.map((x) => genreDe(x.solution)), ['m', 'm', 'pl', 'm']);
+  // Relues par l'éditeur du professeur, elles gardent les mêmes formes.
+  for (const x of PAIRES_FARCES) {
+    const [relue] = nettoyerPaires([{ obstacle: { ...x.obstacle, genre: genreDe(x.obstacle) }, solution: { ...x.solution, genre: genreDe(x.solution) } }, x], erreur);
+    assert.deepEqual([relue.obstacle.un, relue.obstacle.le, relue.solution.un, relue.solution.le, relue.solution.sa],
+      [x.obstacle.un, x.obstacle.le, x.solution.un, x.solution.le, x.solution.sa]);
+  }
 });
 
 test('fichiers JSON avec une marque BOM (Bloc-notes de Windows) : lus quand même', () => {

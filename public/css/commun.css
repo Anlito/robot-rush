@@ -45,3 +45,28 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Robots animés ---------- */
+.robot .r-yeux, .robot .r-tete, .robot .r-corps, .robot .r-helice, .robot .r-bras-agite, .robot .r-etoiles { transform-box: fill-box; transform-origin: center; }
+.robot.anime .r-yeux { animation: r-cligne 4.2s infinite; }
+.robot.anime .r-corps { animation: r-respire 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.robot.anime .r-helice { animation: r-helice .5s linear infinite; }
+.robot.anime .r-bras-agite { animation: r-agite .35s ease-in-out infinite alternate; }
+.robot.anime .r-etoiles path { animation: r-scintille .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.robot.anime .r-etoiles path + path { animation-delay: .4s; }
+.robot.anime.robot-succes .r-corps { animation: r-saute .6s ease-in-out infinite; }
+@keyframes r-cligne { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes r-respire { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(.6px) scaleY(.98); } }
+@keyframes r-helice { from { transform: scaleX(1); } 50% { transform: scaleX(.15); } to { transform: scaleX(1); } }
+@keyframes r-agite { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes r-scintille { from { transform: scale(.6) rotate(-20deg); } to { transform: scale(1.2) rotate(20deg); } }
+@keyframes r-saute { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .robot.anime * { animation: none !important; } }
+
+/* ---------- Effets ---------- */
+.particule { position: absolute; pointer-events: none; z-index: 50; border: 1.5px solid var(--encre); will-change: transform; }
+.onomatopee {
+  position: absolute; pointer-events: none; z-index: 60; white-space: nowrap;
+  font-family: var(--f-titre); font-weight: 800; line-height: 1; letter-spacing: .02em;
+  -webkit-text-stroke: 3px var(--encre); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--encre);
+}

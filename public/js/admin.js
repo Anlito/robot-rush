@@ -273,7 +273,9 @@
       const ex = paires[0] ? formes(paires[0].obstacle.nom || 'obstacle', paires[0].obstacle.genre) : null;
       const exS = paires[0] ? formes(paires[0].solution.nom || 'solution', paires[0].solution.genre) : null;
       m.querySelector('#liste-paires').innerHTML = `
-        <p class="aide">Chaque obstacle est annulé par sa solution. Les icônes existent pour les 4 paires d'origine ; une nouvelle paire a une icône générique.</p>
+        <p class="aide">Chaque obstacle est annulé par sa solution. Les icônes et les effets à l'écran existent pour les thèmes ci-dessous ; une nouvelle paire a une icône générique.</p>
+        <div class="themes-paires">Thème : <button class="btn btn-petit-theme" data-theme-paires="farces" type="button">Farces (tarte, slime, banane, bug)</button>
+          <button class="btn btn-petit-theme" data-theme-paires="chantier" type="button">Chantier (trou, mur, rocher, boue)</button></div>
         <div class="grille-paires">
           <span class="entete-col">Obstacle</span><span></span><span class="entete-col">Solution</span><span></span>
           ${paires.map((p, i) => `
@@ -296,6 +298,8 @@
     });
     m.addEventListener('change', (ev) => { if (ev.target.dataset.champ === 'genre') rendre(); });
     m.addEventListener('click', async (ev) => {
+      const theme = ev.target.closest('[data-theme-paires]');
+      if (theme && Admin.banque && Admin.banque.themesPaires) { paires = JSON.parse(JSON.stringify(Admin.banque.themesPaires[theme.dataset.themePaires])); rendre(); }
       if (ev.target.closest('[data-ajouter-paire]')) { paires.push({ obstacle: { nom: '', genre: 'm' }, solution: { nom: '', genre: 'm' } }); rendre(); }
       const r = ev.target.closest('[data-retirer-paire]');
       if (r) { paires.splice(Number(r.dataset.retirerPaire), 1); rendre(); }

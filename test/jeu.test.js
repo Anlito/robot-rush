@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Partie, ErreurJeu } = require('../server/jeu');
+const { PAIRES_CHANTIER, PAIRES_FARCES } = require('../server/constantes');
 
 // Questions QCM dont la bonne réponse est toujours « B ».
 const QUESTIONS = Array.from({ length: 5 }, (_, i) => ({
@@ -17,7 +18,7 @@ function rngFixe(graine = 42) {
 
 function nouvellePartie({ nbEquipes = 3, reglages = {}, eleves = null } = {}) {
   const horloge = { now: 0 };
-  const p = new Partie({ questions: QUESTIONS, nbEquipes, reglages, rng: rngFixe(), maintenant: () => horloge.now });
+  const p = new Partie({ questions: QUESTIONS, nbEquipes, reglages, paires: PAIRES_CHANTIER, rng: rngFixe(), maintenant: () => horloge.now });
   const avancerTemps = (ms) => { horloge.now += ms; p.tick(); };
   const liste = eleves || p.equipes.map((e) => [e.id, `eleve${e.id}`]);
   const j = {};
@@ -459,7 +460,7 @@ test('deuxième tour : les questions ratées passent en premier (ordre aléatoir
 test('deuxième tour : les questions ratées passent en premier (ordre du parcours)', () => {
   const horloge = { now: 0 };
   const parcours = { id: 'p', nom: 'P', ordre_aleatoire: false, questions: QUESTIONS.map((q) => q.id) };
-  const p = new Partie({ questions: QUESTIONS, parcours, nbEquipes: 2, rng: rngFixe(), maintenant: () => horloge.now });
+  const p = new Partie({ questions: QUESTIONS, parcours, nbEquipes: 2, paires: PAIRES_CHANTIER, rng: rngFixe(), maintenant: () => horloge.now });
   const avancerTemps = (ms) => { horloge.now += ms; p.tick(); };
   const jeton = p.rejoindre({ code: p.equipes[0].code, pseudo: 'a' }).jeton;
   p.rejoindre({ code: p.equipes[1].code, pseudo: 'b' });
@@ -527,7 +528,7 @@ test('bilan : rien d\'enregistré si personne n\'a répondu', () => {
 test('question bonus : cases gagnées tout de suite, puis le choix habituel ; perdu si l\'équipe est bloquée', () => {
   const horloge = { now: 0 };
   const questions = QUESTIONS.map((q) => ({ ...q, bonus: 3 }));
-  const p = new Partie({ questions, nbEquipes: 2, rng: rngFixe(), maintenant: () => horloge.now });
+  const p = new Partie({ questions, nbEquipes: 2, paires: PAIRES_CHANTIER, rng: rngFixe(), maintenant: () => horloge.now });
   const a = p.rejoindre({ code: p.equipes[0].code, pseudo: 'a' }).jeton;
   const b = p.rejoindre({ code: p.equipes[1].code, pseudo: 'b' }).jeton;
   p.demarrer();
@@ -551,7 +552,7 @@ test('question bonus : cases gagnées tout de suite, puis le choix habituel ; pe
 
 test('question bonus : le bonus peut faire franchir l\'arrivée', () => {
   const horloge = { now: 0 };
-  const p = new Partie({ questions: QUESTIONS.map((q) => ({ ...q, bonus: 5 })), nbEquipes: 2, reglages: { longueur: 5 }, rng: rngFixe(), maintenant: () => horloge.now });
+  const p = new Partie({ questions: QUESTIONS.map((q) => ({ ...q, bonus: 5 })), nbEquipes: 2, reglages: { longueur: 5 }, paires: PAIRES_CHANTIER, rng: rngFixe(), maintenant: () => horloge.now });
   const a = p.rejoindre({ code: p.equipes[0].code, pseudo: 'a' }).jeton;
   p.rejoindre({ code: p.equipes[1].code, pseudo: 'b' });
   p.demarrer();
@@ -571,4 +572,11 @@ test('changer d\'équipe : possible avant le départ seulement', () => {
   p.rejoindre({ code: p.equipes[2].code, pseudo: 'eleve0' });
   p.demarrer({ forcer: true });
   assert.throws(() => p.quitterEquipe(j.eleve1), /professeur/);
+});
+
+test('thème par défaut : farces (tarte, slime, banane, bug) avec leurs solutions', () => {
+  const p = new Partie({ questions: QUESTIONS, nbEquipes: 2 });
+  assert.deepEqual(p.paires.map((x) => x.obstacle.id), ['tarte', 'slime', 'banane', 'bug']);
+  assert.deepEqual(p.paires.map((x) => x.solution.id), ['essuie-glace', 'aspirateur', 'ventouses', 'antivirus']);
+  assert.deepEqual(p.paires, PAIRES_FARCES);
 });

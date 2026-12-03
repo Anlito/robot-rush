@@ -151,7 +151,7 @@
     const bloc = el('#bloc-equipe');
     bloc.style.background = a && a.type === 'debloque' && !e.blocage ? e.clair : '';
     bloc.innerHTML = `<div class="entete-equipe" style="background:${e.couleur};color:${e.texte}">
-      ${robot({ couleur: e.couleur, symbole: e.symbole, etat: robotEtat, taille: 34 })}
+      ${robot({ couleur: e.couleur, symbole: e.symbole, etat: robotEtat, taille: 34, malus: e.blocage && e.blocage.obstacle })}
       <b>Équipe ${esc(e.nom)}</b><span class="pseudo">${esc(moi.pseudo)}</span></div>${blocEtat(e)}`;
 
     // Mini-piste : toutes les équipes, triées par position.
@@ -206,6 +206,13 @@
       const rendus = { question: zoneQuestion, action: zoneAction, solution: zoneSolution, attaque: zoneAttaque, erreur: zoneErreur, fin: zoneFin };
       el('#zone').innerHTML = (rendus[moi.phase] || zoneAttente)();
       if (composant) composant.monter(el('#zone .corps-q'));
+      // Petite récompense ou petite secousse selon la réponse.
+      if (moi.phase === 'action') {
+        const r = el('#zone .tete .robot');
+        const b = r && r.getBoundingClientRect();
+        RR.ecranMalus.bravo(b ? b.left + b.width / 2 : undefined, b ? b.top + b.height / 2 : undefined);
+      }
+      if (moi.phase === 'erreur') RR.ecranMalus.rate(el('#zone .carte-erreur'));
       RR.majDecomptes();
     }
     if (moi.phase === 'action') majOptions();
@@ -342,7 +349,7 @@
         const p = paire(id);
         const pare = p.solution.un.replace(/^(un|une|des|de la) /, (m) => ({ 'un ': 'par un ', 'une ': 'par une ', 'des ': 'par des ', 'de la ': 'par de la ' }[m]));
         return `<button class="carte-obstacle" data-obstacle="${esc(id)}"><span class="ico">${icone(id, 100)}</span>
-          <span><span class="nom">${esc(majuscule(p.obstacle.nom))}</span><span class="info">paré${p.obstacle.id === 'boue' ? 'e' : ''} ${esc(pare)} · touche ${i + 1}</span></span>
+          <span><span class="nom">${esc(majuscule(p.obstacle.nom))}</span><span class="info">paré${/^(une|de la) /.test(p.obstacle.un) ? 'e' : ''} ${esc(pare)} · touche ${i + 1}</span></span>
           <span class="coche">${coche(44, '#16161D')}</span></button>`;
       }).join('')}</div>
       ${deux ? '' : '<div class="titre-cibles" id="titre-cibles">Choisis d\'abord l\'obstacle.</div><div class="cibles" id="cibles"></div>'}
@@ -453,6 +460,7 @@
     RR.pause = etat.etat === 'pause';
     el('#voile-pause').hidden = !(connecte && etat.etat === 'pause');
     if (!connecte) {
+      RR.ecranMalus.majBlocage(null);
       const erreur = el('#erreur-connexion');
       erreur.hidden = !messageConnexion;
       erreur.textContent = messageConnexion;
@@ -460,6 +468,8 @@
     }
     rendreBandeau();
     rendreZone();
+    const e = monEquipe();
+    RR.ecranMalus.majBlocage(e && e.blocage && etat.etat !== 'lobby' ? e.blocage.obstacle : null);
   }
 
   // Les paires obstacle / solution ne sont renvoyées que lorsqu'elles changent : on garde les précédentes.
@@ -475,6 +485,8 @@
     const duree = a.type === 'attaque' ? 1500 : DUREE_MESSAGE;
     alerte = { ...a, jusqua: performance.now() + duree };
     flash(a.type);
+    if (a.type === 'attaque') RR.ecranMalus.splash(a);
+    if (a.type === 'parade') RR.ecranMalus.parade(a);
     afficher();
     setTimeout(afficher, duree + 50);
   });

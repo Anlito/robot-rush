@@ -28,6 +28,7 @@ const { TYPES } = require('./types');
 const blocs = require('./blocs');
 const images = require('./images');
 const { nettoyerPaires, genreDe } = require('./paires');
+const { PAIRES_FARCES, PAIRES_CHANTIER } = require('./constantes');
 const stockage = require('./stockage');
 const reseau = require('./reseau');
 
@@ -49,6 +50,15 @@ const banque = new Banque({
   },
 });
 const config = stockage.charger('config');
+
+// Passage au thème « farces » : une installation restée sur les 4 paires d'origine (chantier) les reçoit une fois.
+// Le professeur peut revenir au chantier dans « Obstacles et solutions » : ce choix est ensuite gardé.
+if (!config.themeFarces) {
+  const ids = (l) => (l || []).map((p) => `${p.obstacle.id}>${p.solution.id}`).join(',');
+  if (!config.paires || ids(config.paires) === ids(PAIRES_CHANTIER)) config.paires = PAIRES_FARCES;
+  config.themeFarces = true;
+  stockage.sauver('config', config);
+}
 
 // Banque de référence (banque.json publié sur GitHub) : chargée au premier lancement, puis à chaque nouvelle
 // publication arrivée avec la mise à jour du jeu, sauf si les questions d'ici ont été modifiées entre-temps.
@@ -319,6 +329,8 @@ function vueBanque() {
       obstacle: { ...p.obstacle, genre: genreDe(p.obstacle) },
       solution: { ...p.solution, genre: genreDe(p.solution) },
     })),
+    themesPaires: Object.fromEntries(Object.entries({ farces: PAIRES_FARCES, chantier: PAIRES_CHANTIER }).map(([nom, l]) => [nom,
+      l.map((p) => ({ obstacle: { ...p.obstacle, genre: genreDe(p.obstacle) }, solution: { ...p.solution, genre: genreDe(p.solution) } }))])),
     blocsDisponibles: blocs.BLOCS_DISPONIBLES,
     niveaux: NIVEAUX,
     reference: reference.vue(),

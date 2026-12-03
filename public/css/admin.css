@@ -173,3 +173,7 @@ select.mini-bouton { appearance: none; text-align: center; text-align-last: cent
 .boutons-h { display: flex; gap: 8px; }
 .boutons-h .btn { flex: 1; }
 .avert-h { margin: 0; padding: 8px 10px; border-radius: 8px; background: #FCF0C8; font-size: 13px; line-height: 1.35; }
+
+/* Thèmes d'obstacles (fenêtre « Obstacles et solutions ») */
+.themes-paires { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; }
+.btn-petit-theme { padding: 4px 10px; font-size: 13px; }

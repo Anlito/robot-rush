@@ -72,7 +72,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--encr
   transform: translate(-36px, -50%); transition: left 450ms ease-out;
 }
 .coureur .col { display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
-.halo { width: 72px; height: 66px; display: flex; align-items: center; justify-content: center; border-radius: 50%; outline-offset: -2px; }
+.halo { min-width: 72px; min-height: 66px; display: flex; align-items: center; justify-content: center; border-radius: 50%; outline-offset: -2px; }
 .halo.protege { outline: 4px dashed #fff; }
 .halo .robot { display: block; }
 .stock { display: flex; gap: 4px; }
@@ -179,3 +179,24 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--encr
 .bouton-son:hover { opacity: 1; }
 .bouton-son.a-activer { opacity: 1; background: var(--jaune); }
 .bouton-son.coupe { text-decoration: line-through; }
+
+/* ---------- Effets du projecteur ---------- */
+#effets { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.projectile { position: absolute; transform: translate(-50%, -50%); filter: drop-shadow(4px 6px 0 rgba(22, 22, 29, .35)); z-index: 45; }
+.projectile .icone { background: #fff; border: 3px solid var(--encre); border-radius: 14px; padding: 4px; }
+.nuage { position: absolute; border-radius: 50%; background: #fff; border: 2px solid var(--graduation); }
+.bouclier {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 6px solid #16A34A; background: radial-gradient(circle, rgba(134, 239, 172, .15), rgba(134, 239, 172, .55));
+  animation: bouclier 800ms ease-out forwards;
+}
+@keyframes bouclier { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 30% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+.tremble { animation: tremble 380ms ease-out; }
+@keyframes tremble { 15% { transform: translate(-8px, 3px); } 35% { transform: translate(7px, -3px); } 55% { transform: translate(-5px, 2px); } 75% { transform: translate(3px, -1px); } }
+/* Pistes : bande centrale pointillée et léger reflet de la couleur de l'équipe */
+.rail::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 0; border-top: 3px dashed rgba(22, 22, 29, .12); }
+.coureur { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .tremble, .bouclier { animation: none; } }
+.carte-code .corps { position: relative; }
+.robot-lobby { position: absolute; right: 14px; bottom: 10px; opacity: .95; }
+.carte-code .eleves { position: relative; z-index: 1; }

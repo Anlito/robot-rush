@@ -1,0 +1,88 @@
+/* Écran élève : effets des malus (public/js/malus.js). Rien ici ne capte les clics. */
+#calque-malus, #effets-eleve { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#calque-malus { z-index: 30; }
+#effets-eleve { z-index: 60; }
+.decor { position: absolute; inset: 0; }
+.morceau { position: absolute; transform-origin: center; animation: plaque 380ms cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(3px 5px 0 rgba(22, 22, 29, .25)); }
+.morceau svg, .morceau img { display: block; }
+@keyframes plaque { from { scale: 2.2; opacity: 0; } to { scale: 1; opacity: .93; } }
+.cerise { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #E0362C; border: 3px solid var(--encre); }
+.cerise::after { content: ''; position: absolute; left: 10px; top: -16px; width: 14px; height: 16px; border: 3px solid var(--encre); border-color: var(--encre) transparent transparent var(--encre); border-radius: 14px 0 0 0; transform: rotate(20deg); }
+
+/* Slime : coulures depuis le haut, qui descendent lentement */
+.coulures { position: absolute; left: 0; top: 0; width: 100%; height: 20vh; animation: coule 6s ease-in-out infinite alternate, plaque-haut 500ms ease-out both; transform-origin: top; }
+@keyframes coule { from { transform: scaleY(1); } to { transform: scaleY(1.25); } }
+@keyframes plaque-haut { from { translate: 0 -100%; } }
+
+/* Peau de banane : des peaux glissent en bas de l'écran ; le bandeau penche un peu */
+.banane-glisse { position: absolute; left: -140px; animation: glisse 5.2s linear infinite; }
+@keyframes glisse { from { transform: translateX(0) rotate(0); } to { transform: translateX(calc(100vw + 280px)) rotate(720deg); } }
+body[data-malus="banane"] #bandeau { animation: penche 2.4s ease-in-out infinite alternate; transform-origin: 50% 0; }
+@keyframes penche { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+
+/* Bug : lignes de balayage sur les bords, messages d'erreur qui clignotent, petits bugs qui se promènent */
+.lignes-bug { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(139, 92, 246, .14) 0 2px, transparent 2px 6px);
+  -webkit-mask: radial-gradient(ellipse 60% 55% at center, transparent 55%, #000 80%); mask: radial-gradient(ellipse 60% 55% at center, transparent 55%, #000 80%); }
+.badge-bug { position: absolute; font-family: var(--f-mono); font-weight: 700; font-size: 20px; background: var(--encre); color: #22D3EE; padding: 4px 10px; border: 2px solid #8B5CF6; border-radius: 6px; animation: clignote 1.6s steps(2) infinite; }
+@keyframes clignote { 50% { opacity: .15; transform: translateX(4px); } }
+.bug-marche { position: absolute; animation: promene 3s ease-in-out infinite alternate; }
+@keyframes promene { from { transform: translate(0, 0) rotate(-20deg); } to { transform: translate(40px, -30px) rotate(25deg); } }
+body[data-malus="bug"] #bandeau { animation: glitch 3s infinite; }
+@keyframes glitch { 0%, 90%, 100% { transform: none; filter: none; } 92% { transform: translateX(-6px); filter: hue-rotate(90deg); } 94% { transform: translateX(5px); filter: hue-rotate(-90deg) saturate(2); } 96% { transform: translateX(-2px); } }
+
+/* Chantier (thème d'origine) */
+.vignette-trou { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 65% at center, transparent 60%, rgba(22, 22, 29, .75) 100%); animation: plaque 400ms ease-out both; }
+.briques { position: absolute; left: 0; right: 0; height: 9vh; background-color: #C2410C;
+  background-image: linear-gradient(var(--encre) 3px, transparent 3px), linear-gradient(90deg, var(--encre) 3px, transparent 3px);
+  background-size: 80px 40px, 80px 40px; border: 3px solid var(--encre); animation: plaque-haut 400ms ease-out both; }
+.briques.haut { top: 0; }
+.briques.bas { bottom: 0; animation-name: plaque-bas; }
+@keyframes plaque-bas { from { translate: 0 100%; } }
+.ruban-chantier { position: absolute; left: -5%; right: -5%; height: 34px; background: var(--chantier); border: 3px solid var(--encre); }
+.ruban-chantier.haut { top: 10px; transform: rotate(-1.5deg); }
+.ruban-chantier.bas { bottom: 10px; transform: rotate(1.5deg); }
+
+/* Fin du blocage : coup d'essuie-glace de gauche à droite */
+.decor.nettoie { animation: nettoie 700ms ease-in forwards; }
+@keyframes nettoie { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+.balai { position: absolute; top: -10vh; bottom: -10vh; width: 40px; left: 0; background: var(--encre); border-radius: 20px; box-shadow: 0 0 0 6px #BAE6FD; animation: balai 700ms ease-in forwards; }
+@keyframes balai { from { transform: translateX(-60px) rotate(8deg); } to { transform: translateX(100vw) rotate(-8deg); } }
+
+/* Arrivée d'un obstacle en plein écran */
+.splash-malus {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(circle at center, rgba(22, 22, 29, .55), rgba(22, 22, 29, .25) 70%); animation: fondu-in 150ms ease-out both;
+}
+.splash-malus.sortie { animation: fondu-out 400ms ease-in forwards; }
+@keyframes fondu-in { from { opacity: 0; } }
+@keyframes fondu-out { to { opacity: 0; } }
+.splash-icone { animation: arrive 500ms cubic-bezier(.2, 1.4, .5, 1) both; filter: drop-shadow(8px 10px 0 rgba(22, 22, 29, .5)); }
+.splash-icone .icone { background: #fff; border: 5px solid var(--encre); border-radius: 40px; padding: 18px; }
+@keyframes arrive { from { transform: scale(.1) rotate(-200deg); } to { transform: scale(1) rotate(-6deg); } }
+.splash-cri { font-family: var(--f-titre); font-weight: 800; font-size: 120px; line-height: 1; -webkit-text-stroke: 5px var(--encre); paint-order: stroke fill;
+  text-shadow: 6px 8px 0 var(--encre); animation: cri 500ms 200ms cubic-bezier(.2, 1.6, .5, 1) both; }
+@keyframes cri { from { transform: scale(0) rotate(10deg); } to { transform: scale(1) rotate(-4deg); } }
+.splash-texte { font-family: var(--f-titre); font-weight: 800; font-size: 34px; background: var(--blanc); border: 3px solid var(--encre); border-radius: 14px; padding: 6px 18px; box-shadow: 0 5px 0 var(--encre); animation: fondu-in 200ms 350ms both; }
+body.choc #ecran-jeu { animation: choc 450ms ease-out; }
+@keyframes choc { 15% { transform: translate(-12px, 6px) rotate(-.6deg); } 35% { transform: translate(10px, -5px) rotate(.5deg); } 55% { transform: translate(-6px, 3px); } 75% { transform: translate(3px, -2px); } }
+
+/* Attaque parée */
+.bouclier-ecran { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at center, rgba(134, 239, 172, .2) 30%, rgba(22, 163, 74, .45) 75%); animation: fondu-out 1.4s ease-in forwards; }
+.bouclier-icone { animation: arrive 450ms cubic-bezier(.2, 1.4, .5, 1) both; }
+.bouclier-icone .icone { background: #fff; border: 5px solid #16A34A; border-radius: 50%; padding: 26px; box-shadow: 0 0 0 14px rgba(134, 239, 172, .6); }
+
+/* Mauvaise réponse */
+.rate { animation: rate 420ms ease-out; }
+@keyframes rate { 20% { transform: translateX(-14px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .morceau, .coulures, .banane-glisse, .badge-bug, .bug-marche, .splash-icone, .splash-cri, .balai, .decor.nettoie,
+  body[data-malus] #bandeau, body.choc #ecran-jeu, .rate { animation: none !important; }
+  .banane-glisse, .balai { display: none; }
+}
+@media (max-width: 700px) {
+  .morceau { scale: .6; }
+  .splash-cri { font-size: 72px; }
+  .splash-icone .icone { width: 160px; height: 160px; }
+}
