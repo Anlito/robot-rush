@@ -4,7 +4,7 @@ En ligne, le jeu a une adresse fixe (par exemple `https://robot-rush.onrender.co
 du professeur, les élèves y vont depuis n'importe quel poste. Si le réseau du collège bloque cette adresse,
 le **mode local** reste le plan B (voir [MODE-LOCAL.md](MODE-LOCAL.md)).
 
-Le code est sur GitHub (`Anlito/robot-rush`). Les trois hébergeurs ci-dessous savent le déployer
+Le code est sur GitHub (`Anlito/robot-rush`). Coolify (serveur personnel) et les trois hébergeurs ci-dessous savent le déployer
 directement depuis le dépôt ; les fichiers de réglage sont déjà prêts (`render.yaml`, `railway.json`, `fly.toml`, `Dockerfile`).
 
 ## Quel hébergeur ?
@@ -80,6 +80,26 @@ Sécurités :
 - avant chaque remplacement, la banque est copiée dans `sauvegardes/` (`questions-avant-recuperation-….json`).
 
 Autre dépôt que `Anlito/robot-rush` : `"depotGithub": "compte/depot"` dans `config-serveur.json`, ou la variable `DEPOT_GITHUB`.
+
+## Coolify (serveur personnel)
+
+Pour un serveur à soi géré avec [Coolify](https://coolify.io), comme `212.80.192.167.sslip.io`. Coolify construit l'image
+avec le `Dockerfile` du dépôt ; Robot Rush reconnaît Coolify tout seul (adresse publique affichée aux élèves,
+espace professeur fermé tant que `ADMIN_PASSWORD` n'est pas défini).
+
+1. Dans Coolify : **Projects** → choisir un projet (ou en créer un « Robot Rush ») → **+ New** → **Public Repository**,
+   adresse `https://github.com/Anlito/robot-rush`, branche `main`.
+2. **Build Pack** : `Dockerfile`. **Ports Exposes** : `3000`.
+3. **Domains** : `https://robotrush.212.80.192.167.sslip.io` (sslip.io renvoie n'importe quel sous-domaine vers l'IP du serveur ;
+   Coolify obtient le certificat HTTPS tout seul).
+4. **Environment Variables** : `ADMIN_PASSWORD` = votre mot de passe professeur, et `DATA_DIR` = `/data`.
+5. **Persistent Storage** → **+ Add** → **Volume**, chemin de destination `/data` : les questions, parcours et réglages
+   sont gardés d'un déploiement à l'autre.
+6. **Healthcheck** : activer, chemin `/sante`, port `3000`.
+7. **Deploy**. Vérifier : `https://robotrush.212.80.192.167.sslip.io/sante` → `{"ok":true,…}`, puis `/admin` et `/course`.
+
+Mise à jour : bouton **Redeploy** après chaque fusion dans `main`, ou **Automatic deployment** (webhook GitHub) dans les
+réglages de l'application. Le temps réel (Socket.IO) passe par le proxy de Coolify sans réglage supplémentaire.
 
 ## Fly.io
 

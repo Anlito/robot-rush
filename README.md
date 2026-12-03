@@ -29,6 +29,12 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Les animations sont coupées si l'ordinateur demande moins d'animations (`prefers-reduced-motion`).
 - Vérifications : `npm test` (91 tests), partie simulée à 4 et 8 équipes avec élèves factices, captures du projecteur et de l'écran élève.
 
+### Déploiement sur Coolify — 3 décembre 2026
+
+- Robot Rush reconnaît Coolify (`COOLIFY_URL` / `COOLIFY_FQDN`) : adresse publique affichée aux élèves, espace professeur fermé sans `ADMIN_PASSWORD`, bandeau si `DATA_DIR` n'est pas sur un volume.
+- Contrôle de santé `/sante` ajouté au `Dockerfile`. Marche à suivre dans [DEPLOIEMENT.md](DEPLOIEMENT.md#coolify-serveur-personnel).
+- Vérifications : `npm test` (93 tests), serveur lancé avec les variables de Coolify.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -75,7 +81,7 @@ Le script vérifie Node.js, installe les composants la première fois, crée `co
 puis lance le serveur et ouvre l'espace professeur. Le serveur, les polices, les icônes et le QR code fonctionnent localement ; les questions de blocs nécessitent Internet. Ressources locales : polices, icônes, QR code
 et bibliothèques sont dans le projet.
 
-## En ligne : Railway, Render ou Fly.io
+## En ligne : Coolify, Railway, Render ou Fly.io
 
 **Guide pas à pas : [DEPLOIEMENT.md](DEPLOIEMENT.md)** (comparatif des coûts et limites, mise en place depuis GitHub,
 mot de passe, volume pour garder les questions, banque de départ `banque.json` pour Render gratuit).

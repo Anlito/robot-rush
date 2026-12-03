@@ -32,13 +32,19 @@ function lireConfigServeur() {
  * Hébergement en ligne reconnu grâce aux variables qu'il fournit lui-même :
  * nom, adresse publique, et dossier de données permanent (volume) s'il y en a un.
  */
-function hebergement() {
-  const e = process.env;
+function hebergement(e = process.env) {
   if (e.RENDER === 'true' || e.RENDER_EXTERNAL_URL) {
     return { nom: 'Render', adresse: e.RENDER_EXTERNAL_URL || null, volume: null };
   }
   if (e.RAILWAY_ENVIRONMENT || e.RAILWAY_PUBLIC_DOMAIN || e.RAILWAY_PROJECT_ID) {
     return { nom: 'Railway', adresse: e.RAILWAY_PUBLIC_DOMAIN ? `https://${e.RAILWAY_PUBLIC_DOMAIN}` : null, volume: e.RAILWAY_VOLUME_MOUNT_PATH || null };
+  }
+  if (e.COOLIFY_URL || e.COOLIFY_FQDN || e.COOLIFY_RESOURCE_UUID) {
+    // Coolify (serveur personnel) : COOLIFY_URL peut contenir plusieurs adresses séparées par des virgules ;
+    // COOLIFY_FQDN donne seulement le nom de domaine. On prend la première, en HTTPS si rien n'est précisé.
+    const premiere = String(e.COOLIFY_URL || e.COOLIFY_FQDN || '').split(',')[0].trim();
+    const adresse = premiere ? (/^https?:\/\//.test(premiere) ? premiere : `https://${premiere}`) : null;
+    return { nom: 'Coolify', adresse, volume: null };
   }
   if (e.FLY_APP_NAME) {
     return { nom: 'Fly.io', adresse: `https://${e.FLY_APP_NAME}.fly.dev`, volume: null };
