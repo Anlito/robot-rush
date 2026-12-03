@@ -28,7 +28,7 @@ const { TYPES } = require('./types');
 const blocs = require('./blocs');
 const images = require('./images');
 const { nettoyerPaires, genreDe } = require('./paires');
-const { PAIRES_FARCES, PAIRES_CHANTIER } = require('./constantes');
+const { PAIRES_FARCES, PAIRES_CHANTIER, EQUIPES } = require('./constantes');
 const stockage = require('./stockage');
 const reseau = require('./reseau');
 
@@ -84,6 +84,7 @@ const partie = new Partie({
   reglages: config.reglages,
   paires: config.paires,
   nbEquipes: config.nbEquipes,
+  couleurs: config.couleurs,
 });
 
 // Après une modification de la banque : la salle d'attente prend la nouvelle version.
@@ -315,6 +316,7 @@ function donneesAdmin() {
       const types = new Set(p.questions.map((id) => (banque.question(id) || {}).type).filter(Boolean));
       return { id: p.id, nom: p.nom, nb: p.questions.length, nbTypes: types.size, reglages: p.reglages };
     }),
+    modelesEquipes: EQUIPES.map(({ nom, couleur, symbole }) => ({ nom, couleur, symbole })),
     motDePasseParDefaut: MOT_DE_PASSE === 'robot',
     hebergement: CONFIG_SERVEUR.hebergement,
     stockageEphemere: STOCKAGE_EPHEMERE,
@@ -380,17 +382,17 @@ io.on('connection', (socket) => {
     socket.emit('banque', vueBanque());
 
     function sauverConfig() {
-      Object.assign(config, { reglages: partie.reglages, nbEquipes: partie.equipes.length,
+      Object.assign(config, { reglages: partie.reglages, nbEquipes: partie.equipes.length, couleurs: partie.equipes.map((e) => e.nom),
         parcoursId: partie.parcours ? partie.parcours.id : null, paires: partie.paires });
       stockage.sauver('config', config);
     }
 
     // ----- Partie -----
-    gerer(socket, 'configurer', ({ parcoursId, nbEquipes, reglages }) => {
+    gerer(socket, 'configurer', ({ parcoursId, nbEquipes, couleurs, reglages }) => {
       const parcours = parcoursId !== undefined ? trouverParcours(parcoursId) : undefined;
       // Choisir un parcours applique sa durée et sa longueur de piste (modifiables ensuite).
       const fusion = parcours ? { ...(parcours.reglages || {}), ...(reglages || {}) } : reglages;
-      partie.configurer({ parcours, nbEquipes, reglages: fusion, questions: parcours ? banque.questionsJouables() : undefined });
+      partie.configurer({ parcours, nbEquipes, couleurs, reglages: fusion, questions: parcours ? banque.questionsJouables() : undefined });
       sauverConfig();
     });
     // ----- Historique des parties -----

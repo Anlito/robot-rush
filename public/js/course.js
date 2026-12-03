@@ -24,7 +24,8 @@
   }
   window.addEventListener('resize', ajuster);
   ajuster();
-  el('#logo').innerHTML = robot({ couleur: '#E0362C', symbole: 'etoile', taille: 60 });
+  // Logo : le robot vainqueur illustré ; le dessin SVG revient si l'image manque.
+  el('#logo').innerHTML = `<img class="logo-illustre" src="${RR.VISUELS}/robot-vainqueur.webp" alt="" height="64" onerror="this.parentNode.innerHTML=RR.robot({ couleur: '#E0362C', symbole: 'etoile', taille: 60, dessin: true })">`;
 
   // Calque des effets (projectiles, éclaboussures, confettis), au-dessus de toute la scène.
   const effets = document.createElement('div');

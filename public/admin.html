@@ -6,8 +6,8 @@
 <title>Robot Rush · Professeur</title>
 <link rel="icon" href="/assets/robots/robot-verte-normal.svg">
 <link rel="stylesheet" href="/fonts/polices.css?v=4">
-<link rel="stylesheet" href="/css/commun.css?v=4">
-<link rel="stylesheet" href="/css/admin.css?v=19">
+<link rel="stylesheet" href="/css/commun.css?v=5">
+<link rel="stylesheet" href="/css/admin.css?v=21">
 <link rel="stylesheet" href="/css/admin-banque.css?v=12">
 </head>
 <body>
@@ -60,6 +60,9 @@
         <select id="parcours"></select><span class="aide" id="info-parcours"></span></div>
 
       <div class="champ"><label>Nombre d'équipes</label><div class="segmente" id="nb-equipes"></div></div>
+
+      <div class="champ"><label>Couleurs des équipes</label><div class="choix-couleurs" id="couleurs-equipes"></div>
+        <span class="aide">Clique un robot pour l'ajouter à la course ou l'en retirer.</span></div>
 
       <div class="champ"><label>Réglages</label><div id="reglages"></div>
         <label class="case-a-cocher"><input type="checkbox" id="solutionGarantie">
@@ -173,9 +176,9 @@
 <div class="fond-modale" id="fond-modale" hidden><div class="modale" id="modale" role="dialog" aria-modal="true"></div></div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="/js/commun.js?v=4"></script>
+<script src="/js/commun.js?v=5"></script>
 <script src="/js/blocs.js?v=6"></script>
-<script src="/js/admin.js?v=111"></script>
+<script src="/js/admin.js?v=112"></script>
 <script src="/js/admin-questions.js?v=8"></script>
 <script src="/js/admin-parcours.js?v=6"></script>
 <script src="/js/admin-fichiers.js?v=4"></script>

@@ -34,6 +34,14 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Robot Rush reconnaît Coolify (`COOLIFY_URL` / `COOLIFY_FQDN`) : adresse publique affichée aux élèves, espace professeur fermé sans `ADMIN_PASSWORD`, bandeau si `DATA_DIR` n'est pas sur un volume.
 - Contrôle de santé `/sante` ajouté au `Dockerfile`. Marche à suivre dans [DEPLOIEMENT.md](DEPLOIEMENT.md#coolify-serveur-personnel).
 - Vérifications : `npm test` (93 tests), serveur lancé avec les variables de Coolify.
+- En ligne : https://robotrush.212.80.192.167.sslip.io. Dans Coolify, le contrôle de santé doit viser l'hôte `127.0.0.1` (et non `localhost`, qui pointe vers IPv6 dans l'image alpine alors que le serveur écoute en IPv4).
+
+### Visuels ChatGPT et choix des couleurs — 3 décembre 2026
+
+- Les illustrations faites avec ChatGPT (planche de sprites et décor de salle de techno) sont découpées dans `public/assets/visuels/` (WebP) : 8 robots × 3 états (normal, succès, bloqué), les 4 obstacles et 4 solutions « farces », le robot vainqueur (logo du projecteur) et le fond de piste (accueil du projecteur, podium, connexion élève).
+- `RR.robot()` affiche le robot illustré pour les 8 couleurs d'équipe ; le dessin SVG reste en secours (image absente ou couleur inconnue) via `RR.robotDessin()`. L'obstacle reçu se colle en petit sur le robot bloqué. `RR.icone()` fait de même pour les obstacles et solutions illustrés.
+- Le professeur choisit les couleurs des équipes (espace professeur, « Couleurs des équipes ») : une équipe conservée garde son code et ses élèves ; les élèves d'une couleur retirée doivent rejoindre une autre équipe. Le choix est enregistré (`config.json`, champ `couleurs`).
+- Vérifications : `npm test` (95 tests), partie simulée avec élèves factices, captures du projecteur, de l'écran élève et de l'espace professeur, test du secours SVG avec les images bloquées.
 
 <!-- suivi-maintenance:fin -->
 

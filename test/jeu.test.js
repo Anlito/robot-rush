@@ -580,3 +580,32 @@ test('thème par défaut : farces (tarte, slime, banane, bug) avec leurs solutio
   assert.deepEqual(p.paires.map((x) => x.solution.id), ['essuie-glace', 'aspirateur', 'ventouses', 'antivirus']);
   assert.deepEqual(p.paires, PAIRES_FARCES);
 });
+
+test('choix des couleurs : les équipes gardent leur code et leurs élèves, une couleur retirée renvoie ses élèves', () => {
+  const { p, j } = nouvellePartie({ nbEquipes: 3 }); // Rouge, Bleue, Verte avec un élève chacune
+  const [rouge, bleue] = p.equipes;
+  const retires = [];
+  p.on('retire', (jeton) => retires.push(jeton));
+  p.configurer({ couleurs: ['Rose', 'Bleue', 'Rouge'] });
+  assert.deepEqual(p.equipes.map((e) => e.nom), ['Rose', 'Bleue', 'Rouge']);
+  assert.deepEqual(p.equipes.map((e) => e.id), [0, 1, 2]);
+  assert.equal(p.equipes[2].code, rouge.code);
+  assert.equal(p.equipes[1].code, bleue.code);
+  assert.equal(new Set(p.equipes.map((e) => e.code)).size, 3);
+  assert.equal(p.joueurs.get(j.eleve0).equipeId, 2); // l'élève de la Rouge suit son équipe
+  assert.equal(p.joueurs.get(j.eleve1).equipeId, 1);
+  assert.deepEqual(retires, [j.eleve2]); // la Verte a disparu
+  // Changer ensuite le nombre d'équipes garde les couleurs choisies en tête.
+  p.configurer({ nbEquipes: 4 });
+  assert.deepEqual(p.equipes.map((e) => e.nom), ['Rose', 'Bleue', 'Rouge', 'Verte']);
+  assert.throws(() => p.configurer({ couleurs: ['Rose'] }), ErreurJeu);
+  assert.throws(() => p.configurer({ couleurs: ['Rose', 'Rose'] }), ErreurJeu);
+  assert.throws(() => p.configurer({ couleurs: ['Rose', 'Mauve'] }), ErreurJeu);
+});
+
+test('couleurs enregistrées : une nouvelle partie part des couleurs choisies', () => {
+  const p = new Partie({ questions: QUESTIONS, couleurs: ['Violette', 'Orange'], nbEquipes: 4 });
+  assert.deepEqual(p.equipes.map((e) => e.nom), ['Violette', 'Orange']);
+  p.nouvellePartie({ garderEquipes: false });
+  assert.deepEqual(p.equipes.map((e) => e.nom), ['Violette', 'Orange']);
+});

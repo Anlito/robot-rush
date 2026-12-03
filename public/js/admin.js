@@ -201,6 +201,20 @@
     if (aRetirer && !confirm(`${aRetirer} élève(s) des équipes supprimées devront se reconnecter avec un nouveau code. Continuer ?`)) return;
     configurer({ nbEquipes: n });
   });
+  // Couleurs : un clic ajoute le robot à la course (en dernière position) ou l'en retire.
+  el('#couleurs-equipes').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-nom]');
+    if (!b || b.disabled) return;
+    const noms = etat.equipes.map((e) => e.nom);
+    const nom = b.dataset.nom;
+    if (noms.includes(nom)) {
+      const equipe = etat.equipes.find((e) => e.nom === nom);
+      if (equipe.eleves.length && !confirm(`${equipe.eleves.length} élève(s) de l'équipe ${nom} devront rejoindre une autre équipe. Continuer ?`)) return;
+      configurer({ couleurs: noms.filter((n) => n !== nom) });
+    } else {
+      configurer({ couleurs: [...noms, nom] });
+    }
+  });
   el('#reglages').addEventListener('change', (ev) => {
     const cle = ev.target.dataset.reglage;
     if (cle) configurer({ reglages: { [cle]: ev.target.value } });
@@ -244,6 +258,14 @@
       b.classList.toggle('actif', Number(b.dataset.n) === etat.equipes.length);
       b.disabled = !lobby;
     });
+    const choisis = etat.equipes.map((e) => e.nom);
+    el('#couleurs-equipes').innerHTML = (donnees.modelesEquipes || []).map((m) => {
+      const actif = choisis.includes(m.nom);
+      const bloque = !lobby || (actif && choisis.length <= 2);
+      return `<button type="button" data-nom="${esc(m.nom)}" class="${actif ? 'actif' : ''}" ${bloque ? 'disabled' : ''} aria-pressed="${actif}"
+        title="${actif ? (choisis.length <= 2 ? 'Il faut au moins 2 équipes' : `Retirer l'équipe ${esc(m.nom)}`) : `Ajouter l'équipe ${esc(m.nom)}`}" style="--c:${m.couleur}">
+        ${robot({ couleur: m.couleur, symbole: m.symbole, etat: actif ? 'succes' : 'normal', taille: 40, anime: false })}<span>${esc(m.nom)}</span></button>`;
+    }).join('');
     el('#btn-paires').disabled = !lobby;
     el('#btn-paires').title = lobby ? '' : 'Modifiable avant le départ de la course';
     el('#paires').innerHTML = etat.paires.map((x) =>

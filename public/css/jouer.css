@@ -324,3 +324,6 @@ body { min-width: 1024px; }
   .element-relier .marque { width: 34px; height: 34px; font-size: 19px; }
   .colonnes-relier { gap: 80px; }
 }
+
+/* Visuel ChatGPT : la salle de techno derrière la carte de connexion */
+#ecran-connexion { background: linear-gradient(rgba(37, 99, 235, .55), rgba(37, 99, 235, .35)), url('/assets/visuels/fond-piste.webp') center / cover no-repeat #2563EB; }

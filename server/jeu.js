@@ -17,6 +17,12 @@ const DUREE_SUCCES_MS = 1000;
 const LONGUEUR_PSEUDO = 16;
 
 /** Pseudo probablement inapproprié : signalé au professeur, jamais refusé automatiquement. */
+/** Liste de noms d'équipe valable : entre 2 et 8, tous connus, sans doublon. */
+function couleursValides(noms) {
+  return Array.isArray(noms) && noms.length >= 2 && noms.length <= EQUIPES.length
+    && new Set(noms).size === noms.length && noms.every((nom) => EQUIPES.some((m) => m.nom === nom));
+}
+
 function pseudoSignale(pseudo) {
   const normal = String(pseudo).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
@@ -57,7 +63,7 @@ function nettoyerReglages(entree, base = REGLAGES_DEFAUT) {
  *  - 'bilan' (bilan)          : partie terminée, bilan pour l'historique (aucun pseudo d'élève dedans)
  */
 class Partie extends EventEmitter {
-  constructor({ questions = [], parcours = null, reglages = {}, paires = PAIRES_DEFAUT, nbEquipes = 4,
+  constructor({ questions = [], parcours = null, reglages = {}, paires = PAIRES_DEFAUT, nbEquipes = 4, couleurs = null,
     rng = Math.random, maintenant = Date.now } = {}) {
     super();
     this.rng = rng;
@@ -70,12 +76,14 @@ class Partie extends EventEmitter {
     this.resultat = null;
     this.bilanQuestions = new Map(); // id de question → réussites et erreurs pendant la partie
     this.idFil = 0;
-    this.configurer({ questions, parcours, reglages, paires, nbEquipes });
+    // Couleurs choisies par le professeur (noms d'équipe, dans l'ordre) ; sinon les premières de la liste.
+    this.choixCouleurs = couleursValides(couleurs) ? couleurs.slice() : null;
+    this.configurer({ questions, parcours, reglages, paires, nbEquipes: this.choixCouleurs ? this.choixCouleurs.length : nbEquipes });
   }
 
   // ---------- Configuration (salle d'attente) ----------
 
-  configurer({ questions, parcours, reglages, paires, nbEquipes } = {}) {
+  configurer({ questions, parcours, reglages, paires, nbEquipes, couleurs } = {}) {
     if (this.etat !== ETATS.LOBBY) erreur('La partie a déjà commencé : réglages verrouillés.');
     if (reglages !== undefined) this.reglages = nettoyerReglages(reglages, this.reglages || REGLAGES_DEFAUT);
     if (paires !== undefined) {
@@ -89,6 +97,10 @@ class Partie extends EventEmitter {
       const n = Number(nbEquipes);
       if (!Number.isInteger(n) || n < 2 || n > EQUIPES.length) erreur(`Nombre d'équipes : entre 2 et ${EQUIPES.length}.`);
       if (!this.equipes || this.equipes.length !== n) this.creerEquipes(n);
+    }
+    if (couleurs !== undefined) {
+      if (!couleursValides(couleurs)) erreur(`Choisis entre 2 et ${EQUIPES.length} couleurs différentes.`);
+      this.changerCouleurs(couleurs);
     }
     // Les stocks dépendent des paires.
     for (const e of this.equipes) e.stock = this.stockVide(e.stock);
@@ -111,13 +123,39 @@ class Partie extends EventEmitter {
     return s;
   }
 
-  creerEquipes(n) {
+  /** Modèles (nom, couleur, symbole…) des n équipes : d'abord les couleurs choisies, puis les autres dans l'ordre. */
+  modelesEquipes(n) {
+    const choisis = (this.choixCouleurs || []).map((nom) => EQUIPES.find((m) => m.nom === nom)).filter(Boolean);
+    return [...choisis, ...EQUIPES.filter((m) => !choisis.includes(m))].slice(0, n);
+  }
+
+  /**
+   * Choix des couleurs (salle d'attente) : une équipe dont la couleur reste garde son code et ses élèves ;
+   * une couleur ajoutée crée une équipe ; les élèves d'une couleur retirée repassent par l'écran de connexion.
+   */
+  changerCouleurs(noms) {
     const anciennes = this.equipes || [];
-    const codes = this.nouveauxCodes(n);
-    this.equipes = EQUIPES.slice(0, n).map((modele, i) => ({
-      id: i,
+    const pris = new Set(anciennes.filter((e) => noms.includes(e.nom)).map((e) => e.code));
+    const nouvelId = new Map();
+    this.equipes = noms.map((nom, i) => {
+      const ancienne = anciennes.find((e) => e.nom === nom);
+      if (ancienne) { nouvelId.set(ancienne.id, i); return { ...ancienne, id: i }; }
+      const code = this.nouveauxCodes(1, pris)[0];
+      pris.add(code);
+      return this.equipeNeuve(EQUIPES.find((m) => m.nom === nom), i, code);
+    });
+    this.choixCouleurs = noms.slice();
+    for (const j of [...this.joueurs.values()]) {
+      if (nouvelId.has(j.equipeId)) j.equipeId = nouvelId.get(j.equipeId);
+      else this.supprimerJoueur(j.jeton, 'Les équipes ont changé : demande le nouveau code.');
+    }
+  }
+
+  equipeNeuve(modele, id, code) {
+    return {
+      id,
       ...modele,
-      code: anciennes[i] ? anciennes[i].code : codes[i],
+      code,
       position: 0,
       stock: this.stockVide(),
       blocage: null, // { obstacle, finA, par }
@@ -127,7 +165,14 @@ class Partie extends EventEmitter {
       fausses: 0,
       attaques: 0,
       solutions: 0,
-    }));
+    };
+  }
+
+  creerEquipes(n) {
+    const anciennes = this.equipes || [];
+    const codes = this.nouveauxCodes(n);
+    this.equipes = this.modelesEquipes(n).map((modele, i) => this.equipeNeuve(modele, i, anciennes[i] ? anciennes[i].code : codes[i]));
+    this.choixCouleurs = this.equipes.map((e) => e.nom);
     // Codes uniques même en gardant les anciens.
     const vus = new Set();
     for (const e of this.equipes) {
