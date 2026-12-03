@@ -16,6 +16,16 @@ const RR = (() => {
     'tarte', 'slime', 'banane', 'bug', 'essuie-glace', 'aspirateur', 'ventouses', 'antivirus'];
   const INK = '#16161D';
 
+  // Visuels illustrés (planche ChatGPT, public/assets/visuels/) : un robot par couleur d'équipe, en 3 états,
+  // et les 8 obstacles et solutions du thème « farces ». Si une image ne se charge pas, le dessin SVG reprend la main.
+  const VISUELS = '/assets/visuels';
+  const ROBOTS_ILLUSTRES = {
+    '#E0362C': 'rouge', '#2563EB': 'bleue', '#16A34A': 'verte', '#F2B705': 'jaune',
+    '#7C3AED': 'violette', '#F97316': 'orange', '#DB2777': 'rose', '#0891B2': 'turquoise',
+  };
+  const ICONES_ILLUSTREES = ['tarte', 'slime', 'banane', 'bug', 'essuie-glace', 'aspirateur', 'ventouses', 'antivirus'];
+  const ETATS = ['normal', 'succes', 'bloque'];
+
   // Accessoire propre à chaque équipe (repérée par son symbole) : chaque robot a sa personnalité.
   const ACCESSOIRES = {
     // Rouge : crête de punk
@@ -56,7 +66,27 @@ const RR = (() => {
    * Robot paramétrable (voir design/maquettes/Robot.dc.html) : etat = normal | bloque | succes.
    * malus : identifiant de l'obstacle reçu (trace sur la tête). anime : petits mouvements (respiration, clignement).
    */
-  function robot({ couleur = '#2563EB', symbole = 'triangle', etat = 'normal', taille = 64, malus = null, anime = true } = {}) {
+  function robot(options = {}) {
+    const { couleur = '#2563EB', etat = 'normal', taille = 64, malus = null, anime = true, dessin = false } = options;
+    const equipe = ROBOTS_ILLUSTRES[String(couleur).toUpperCase()];
+    if (equipe && !dessin) {
+      const e = ETATS.includes(etat) ? etat : 'normal';
+      const trace = malus ? `<span class="robot-trace">${icone(malus, Math.max(14, Math.round(taille * 0.34)))}</span>` : '';
+      const opts = esc(JSON.stringify({ ...options, dessin: true }));
+      return `<span class="robot robot-illustre ${anime ? 'anime' : ''} robot-${e}" style="width:${taille}px;height:${taille}px" data-secours="${opts}" aria-hidden="true">`
+        + `<img src="${VISUELS}/robot-${equipe}-${e}.webp" alt="" width="${taille}" height="${taille}" draggable="false" onerror="RR.secoursRobot(this)">${trace}</span>`;
+    }
+    return robotDessin(options);
+  }
+
+  /** Image de robot introuvable : on remet le dessin SVG à la place. */
+  function secoursRobot(img) {
+    const boite = img.closest('.robot-illustre');
+    if (!boite) return;
+    try { boite.outerHTML = robotDessin(JSON.parse(boite.dataset.secours)); } catch { img.remove(); }
+  }
+
+  function robotDessin({ couleur = '#2563EB', symbole = 'triangle', etat = 'normal', taille = 64, malus = null, anime = true } = {}) {
     const c = couleur;
     let yeux;
     if (etat === 'bloque') {
@@ -134,6 +164,9 @@ const RR = (() => {
 
   /** Icône d'obstacle ou de solution ; icône générique pour une paire ajoutée par le professeur. */
   function icone(id, taille = 32) {
+    if (ICONES_ILLUSTREES.includes(id)) {
+      return `<img class="icone icone-illustree" src="${VISUELS}/${id}.webp" width="${taille}" height="${taille}" alt="" draggable="false" onerror="this.onerror=null;this.classList.remove('icone-illustree');this.src='/assets/icones/${id}.svg'">`;
+    }
     if (ICONES.includes(id)) return `<img class="icone" src="/assets/icones/${id}.svg" width="${taille}" height="${taille}" alt="">`;
     return `<svg class="icone" width="${taille}" height="${taille}" viewBox="0 0 32 32" aria-hidden="true">
       <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>
@@ -263,7 +296,7 @@ const RR = (() => {
   }
 
   return {
-    robot, pastille, carre, pion, coche, majuscule, icone, esc, el, malus, gerbe, pluieConfettis, onomatopee, mouvementReduit, CONFETTIS, decompte, format, fin, secondes, connecter, majDecomptes,
+    robot, robotDessin, secoursRobot, VISUELS, pastille, carre, pion, coche, majuscule, icone, esc, el, malus, gerbe, pluieConfettis, onomatopee, mouvementReduit, CONFETTIS, decompte, format, fin, secondes, connecter, majDecomptes,
     set pause(v) { enPause = v; }, get pause() { return enPause; },
   };
 })();

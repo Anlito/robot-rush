@@ -70,3 +70,17 @@ button { font: inherit; color: inherit; }
   font-family: var(--f-titre); font-weight: 800; line-height: 1; letter-spacing: .02em;
   -webkit-text-stroke: 3px var(--encre); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--encre);
 }
+
+/* ---------- Robots illustrés (images ChatGPT, public/assets/visuels/) ---------- */
+.robot-illustre { position: relative; display: inline-block; flex: none; vertical-align: middle; line-height: 0; }
+.robot-illustre > img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; transform-origin: 50% 100%; }
+.robot-illustre.anime.robot-normal > img { animation: ri-respire 2.4s ease-in-out infinite; }
+.robot-illustre.anime.robot-succes > img { animation: ri-saute .6s ease-in-out infinite; }
+.robot-illustre.anime.robot-bloque > img { animation: ri-tangue .5s ease-in-out infinite alternate; }
+/* Trace du malus reçu : l'obstacle collé sur le robot, en haut à droite */
+.robot-trace { position: absolute; right: -32%; top: -16%; line-height: 0; animation: ri-colle 400ms cubic-bezier(.3, 1.6, .5, 1) both; filter: drop-shadow(1px 2px 0 rgba(22, 22, 29, .35)); }
+@keyframes ri-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.02, .97); } }
+@keyframes ri-saute { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7%); } }
+@keyframes ri-tangue { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes ri-colle { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .robot-illustre > img, .robot-trace { animation: none !important; } }
