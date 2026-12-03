@@ -84,3 +84,17 @@ button { font: inherit; color: inherit; }
 @keyframes ri-tangue { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @keyframes ri-colle { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .robot-illustre > img, .robot-trace { animation: none !important; } }
+
+/* ---------- Ambiances de saison (Noël, Halloween, Pâques, Été) ---------- */
+.icone-emoji { display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex: none;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+#calque-ambiance { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 25; }
+.particule-amb { position: absolute; top: -60px; font-style: normal; font-size: var(--t); line-height: 1; opacity: .75; animation-timing-function: linear; animation-iteration-count: infinite; }
+.particule-amb.flocon { width: var(--t); height: var(--t); border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(186, 230, 253, .9), 0 0 0 1px rgba(148, 163, 184, .35); opacity: .85; }
+.particule-amb.tombe { animation-name: amb-tombe; }
+.particule-amb.flotte { animation-name: amb-flotte; opacity: .55; }
+.particule-amb.monte { top: auto; bottom: -60px; animation-name: amb-monte; opacity: .6; }
+@keyframes amb-tombe { from { transform: translate(0, 0) rotate(0); } to { transform: translate(var(--derive), 110vh) rotate(360deg); } }
+@keyframes amb-monte { from { transform: translate(0, 0); } to { transform: translate(var(--derive), -110vh); } }
+@keyframes amb-flotte { 0% { transform: translate(0, 0) rotate(-10deg); } 50% { transform: translate(calc(var(--derive) * 2), 55vh) rotate(10deg); } 100% { transform: translate(0, 110vh) rotate(-10deg); } }
+@media (prefers-reduced-motion: reduce) { #calque-ambiance { display: none; } }

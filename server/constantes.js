@@ -75,6 +75,42 @@ const PAIRES_CHANTIER = [
     solution: { id: 'chenilles', nom: 'chenilles', un: 'des chenilles', le: 'les chenilles', sa: 'ses chenilles' } },
 ];
 
+// Ambiances de saison : un décor (fond, effets) et des obstacles / solutions à thème.
+// Les images viennent de ChatGPT (public/assets/visuels/<id>/) ; sans image, un émoji les remplace.
+const o = (id, nom, un, le) => ({ id, nom, un, le });
+const s = (id, nom, un, le, sa) => ({ id, nom, un, le, sa });
+const PAIRES_NOEL = [
+  { obstacle: o('boule-neige', 'boule de neige', 'une boule de neige', 'la boule de neige'), solution: s('moufles', 'moufles', 'des moufles', 'les moufles', 'ses moufles') },
+  { obstacle: o('cadeau-piege', 'cadeau piégé', 'un cadeau piégé', 'le cadeau piégé'), solution: s('ciseaux', 'ciseaux', 'des ciseaux', 'les ciseaux', 'ses ciseaux') },
+  { obstacle: o('lutin', 'lutin farceur', 'un lutin farceur', 'le lutin farceur'), solution: s('cookie', 'cookie', 'un cookie', 'le cookie', 'son cookie') },
+  { obstacle: o('renne', 'renne têtu', 'un renne têtu', 'le renne têtu'), solution: s('carotte', 'carotte', 'une carotte', 'la carotte', 'sa carotte') },
+];
+const PAIRES_HALLOWEEN = [
+  { obstacle: o('toile', "toile d'araignée", "une toile d'araignée", "la toile d'araignée"), solution: s('balai', 'balai de sorcière', 'un balai de sorcière', 'le balai', 'son balai') },
+  { obstacle: o('fantome', 'fantôme', 'un fantôme', 'le fantôme'), solution: s('lampe', 'lampe torche', 'une lampe torche', 'la lampe torche', 'sa lampe torche') },
+  { obstacle: o('chauves-souris', 'chauves-souris', 'des chauves-souris', 'les chauves-souris'), solution: s('bonbons', 'bonbons', 'des bonbons', 'les bonbons', 'ses bonbons') },
+  { obstacle: o('citrouille', 'citrouille géante', 'une citrouille géante', 'la citrouille géante'), solution: s('baguette', 'baguette magique', 'une baguette magique', 'la baguette magique', 'sa baguette magique') },
+];
+const PAIRES_PAQUES = [
+  { obstacle: o('oeuf', 'œuf cassé', 'un œuf cassé', "l'œuf cassé"), solution: s('eponge', 'éponge', 'une éponge', "l'éponge", 'son éponge') },
+  { obstacle: o('lapin', 'lapin farceur', 'un lapin farceur', 'le lapin farceur'), solution: s('carotte', 'carotte', 'une carotte', 'la carotte', 'sa carotte') },
+  { obstacle: o('chocolat', 'chocolat fondu', 'du chocolat fondu', 'le chocolat fondu'), solution: s('essuie-tout', 'essuie-tout', 'un essuie-tout', "l'essuie-tout", 'son essuie-tout') },
+  { obstacle: o('cloche', 'cloche', 'une cloche qui sonne', 'la cloche'), solution: s('casque', 'casque anti-bruit', 'un casque anti-bruit', 'le casque anti-bruit', 'son casque anti-bruit') },
+];
+const PAIRES_ETE = [
+  { obstacle: o('bombe-eau', 'bombe à eau', 'une bombe à eau', 'la bombe à eau'), solution: s('parapluie', 'parapluie', 'un parapluie', 'le parapluie', 'son parapluie') },
+  { obstacle: o('coup-soleil', 'coup de soleil', 'un coup de soleil', 'le coup de soleil'), solution: s('creme-solaire', 'crème solaire', 'une crème solaire', 'la crème solaire', 'sa crème solaire') },
+  { obstacle: o('crabe', 'crabe', 'un crabe qui pince', 'le crabe'), solution: s('seau', 'seau', 'un seau', 'le seau', 'son seau') },
+  { obstacle: o('glace', 'glace qui fond', 'une glace qui fond', 'la glace'), solution: s('glacons', 'glaçons', 'des glaçons', 'les glaçons', 'ses glaçons') },
+];
+const AMBIANCES = {
+  classique: { nom: 'Classique', paires: PAIRES_FARCES },
+  noel: { nom: 'Noël', paires: PAIRES_NOEL },
+  halloween: { nom: 'Halloween', paires: PAIRES_HALLOWEEN },
+  paques: { nom: 'Pâques', paires: PAIRES_PAQUES },
+  ete: { nom: 'Été', paires: PAIRES_ETE },
+};
+
 // Pseudos signalés automatiquement au professeur (il décide de retirer ou non).
 // Comparaison sans accents, chiffres « leet » remplacés (0→o, 1→i, 3→e, 4→a, 5→s, 7→t).
 const MOTS_SIGNALES = [
@@ -103,5 +139,6 @@ const TYPES_LONGS = ['blocs', 'completer'];
 const PAIRES_DEFAUT = PAIRES_FARCES;
 
 module.exports = {
+  AMBIANCES, PAIRES_NOEL, PAIRES_HALLOWEEN, PAIRES_PAQUES, PAIRES_ETE,
   ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, PAIRES_FARCES, PAIRES_CHANTIER, TYPES_LONGS, MOTS_SIGNALES,
 };

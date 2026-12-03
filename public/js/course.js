@@ -374,7 +374,16 @@
   }
 
   const socket = RR.connecter({ role: 'course' });
-  socket.on('etat', (e) => { etat = e; afficher(); });
+  socket.on('etat', (e) => {
+    etat = e;
+    RR.ambiance(e.ambiance);
+    // Logo : robot vainqueur de la saison s'il a été déposé, sinon celui de base.
+    const a = e.ambiance || {};
+    const logo = el('#logo .logo-illustre');
+    const src = (a.fichiers || []).includes('robot-vainqueur') ? `${RR.VISUELS}/${a.id}/robot-vainqueur.webp` : `${RR.VISUELS}/robot-vainqueur.webp`;
+    if (logo && logo.getAttribute('src') !== src) logo.setAttribute('src', src);
+    afficher();
+  });
   socket.on('connect', () => { el('#hors-ligne').hidden = true; });
   socket.on('disconnect', () => { el('#hors-ligne').hidden = false; });
 })();

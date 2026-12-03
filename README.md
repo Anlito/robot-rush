@@ -44,6 +44,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - QR code : le grand QR de l'accueil du projecteur ne s'affichait jamais (règle CSS `display: none` jamais levée) et l'option était décochée par défaut. Il est maintenant affiché par défaut ; « Afficher le QR code » dans l'espace professeur le masque au besoin.
 - Vérifications : `npm test` (95 tests), partie simulée avec élèves factices, captures du projecteur, de l'écran élève et de l'espace professeur, test du secours SVG avec les images bloquées.
 
+### Ambiances de saison — 3 décembre 2026
+
+- Espace professeur, « Ambiance de saison » : Classique, Noël, Halloween, Pâques, Été. Le choix applique les 4 obstacles / solutions du thème (`AMBIANCES` dans `server/constantes.js`, modifiables ensuite) et change le décor du projecteur et des écrans élèves : fond, piste des couloirs, bandeau, particules (neige, chauves-souris, fleurs, bulles), éclaboussures et icônes de malus.
+- Images de saison facultatives dans `public/assets/visuels/<saison>/` : `fond.webp`, `piste.webp` (bande horizontale répétée), robots `robot-<couleur>-<état>.webp`, obstacles et solutions `<id>.webp`, `robot-vainqueur.webp`. Le serveur liste les images présentes ; ce qui manque garde le rendu par défaut (décor CSS, robots de base, émojis pour les obstacles).
+- Prompts ChatGPT : dossier projet `robot-rush/prompts-saisons-chatgpt.md` ; découpe d'une planche : `robot-rush/outils/decoupe-planche.py`.
+- Vérifications : `npm test` (96 tests), parties simulées dans les 4 saisons, captures projecteur et écran élève.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé

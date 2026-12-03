@@ -213,3 +213,22 @@ test('le fichier exemple (outils-salle/exemple-questions-robot-rush.json) couvre
   assert.ok(b.questions.some((q) => q.donnees.version === 'blocs'), 'blocs à compléter');
   assert.ok(b.questions.some((q) => q.bonus > 0), 'question bonus');
 });
+
+test('ambiances de saison : 4 paires complètes chacune, identifiants uniques, formes cohérentes avec le genre', () => {
+  const { AMBIANCES } = require('../server/constantes');
+  const { genreDe, nettoyerPaires } = require('../server/paires');
+  for (const [id, a] of Object.entries(AMBIANCES)) {
+    assert.equal(a.paires.length, 4, id);
+    const ids = a.paires.flatMap((p) => [p.obstacle.id, p.solution.id]);
+    assert.equal(new Set(ids).size, ids.length, `${id} : identifiants en double`);
+    for (const p of a.paires) {
+      for (const e of [p.obstacle, p.solution]) {
+        assert.ok(e.nom && e.un && e.le, `${id} / ${e.id}`);
+        assert.ok(['m', 'f', 'pl', 'part-m', 'part-f'].includes(genreDe(e)));
+      }
+      assert.ok(p.solution.sa, `${id} / ${p.solution.id} : forme « sa »`);
+    }
+    // Les paires passent le nettoyage de l'éditeur (le professeur peut les modifier ensuite).
+    assert.equal(nettoyerPaires(a.paires, (m) => { throw new Error(m); }).length, 4);
+  }
+});

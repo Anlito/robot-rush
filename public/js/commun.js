@@ -26,6 +26,48 @@ const RR = (() => {
   const ICONES_ILLUSTREES = ['tarte', 'slime', 'banane', 'bug', 'essuie-glace', 'aspirateur', 'ventouses', 'antivirus'];
   const ETATS = ['normal', 'succes', 'bloque'];
 
+  // Ambiance de saison envoyée par le serveur : { id, nom, fichiers } (fichiers = images du thème déjà déposées).
+  let ambianceCourante = { id: 'classique', fichiers: [] };
+  const imageTheme = (nom) => (ambianceCourante.fichiers.includes(nom) ? `${VISUELS}/${ambianceCourante.id}/${nom}.webp` : null);
+  // Émoji de secours des obstacles et solutions de saison, tant que l'image ChatGPT n'est pas déposée.
+  const EMOJIS = {
+    'boule-neige': '❄️', moufles: '🧤', 'cadeau-piege': '🎁', ciseaux: '✂️', lutin: '🧝', cookie: '🍪', renne: '🦌', carotte: '🥕',
+    toile: '🕸️', balai: '🧹', fantome: '👻', lampe: '🔦', 'chauves-souris': '🦇', bonbons: '🍬', citrouille: '🎃', baguette: '🪄',
+    oeuf: '🥚', eponge: '🧽', lapin: '🐇', chocolat: '🍫', 'essuie-tout': '🧻', cloche: '🔔', casque: '🎧',
+    'bombe-eau': '💦', parapluie: '☂️', 'coup-soleil': '☀️', 'creme-solaire': '🧴', crabe: '🦀', seau: '🪣', glace: '🍦', glacons: '🧊',
+  };
+  // Particules du décor de chaque ambiance (projecteur et écran élève).
+  const PARTICULES = {
+    noel: { formes: ['flocon'], nombre: 26, sens: 'tombe' },
+    halloween: { formes: ['🦇', '🎃', '👻', '🦇'], nombre: 10, sens: 'flotte' },
+    paques: { formes: ['🌸', '🥚', '🐣', '🌼'], nombre: 12, sens: 'tombe' },
+    ete: { formes: ['🫧', '🫧', '🐚', '⭐'], nombre: 12, sens: 'monte' },
+  };
+
+  /** Applique l'ambiance reçue du serveur : attribut sur <body> (couleurs, fond) et calque de particules. */
+  function ambiance(a, { decor = true } = {}) {
+    if (!a || !a.id) return;
+    const change = a.id !== ambianceCourante.id;
+    ambianceCourante = { id: a.id, nom: a.nom, fichiers: a.fichiers || [] };
+    if (!decor) return;
+    document.body.dataset.ambiance = a.id;
+    if (!change && document.getElementById('calque-ambiance')) return;
+    let calque = document.getElementById('calque-ambiance');
+    if (calque) calque.remove();
+    const p = PARTICULES[a.id];
+    if (!p || mouvementReduit()) return;
+    calque = document.createElement('div');
+    calque.id = 'calque-ambiance';
+    calque.setAttribute('aria-hidden', 'true');
+    calque.innerHTML = Array.from({ length: p.nombre }, (_, i) => {
+      const forme = p.formes[i % p.formes.length];
+      const t = forme === 'flocon' ? 6 + Math.random() * 10 : 22 + Math.random() * 22;
+      const style = `left:${Math.random() * 100}%;--t:${t}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s;--derive:${(Math.random() - 0.5) * 160}px`;
+      return forme === 'flocon' ? `<i class="particule-amb flocon ${p.sens}" style="${style}"></i>` : `<i class="particule-amb ${p.sens}" style="${style}">${forme}</i>`;
+    }).join('');
+    document.body.appendChild(calque);
+  }
+
   // Accessoire propre à chaque équipe (repérée par son symbole) : chaque robot a sa personnalité.
   const ACCESSOIRES = {
     // Rouge : crête de punk
@@ -74,7 +116,7 @@ const RR = (() => {
       const trace = malus ? `<span class="robot-trace">${icone(malus, Math.max(14, Math.round(taille * 0.34)))}</span>` : '';
       const opts = esc(JSON.stringify({ ...options, dessin: true }));
       return `<span class="robot robot-illustre ${anime ? 'anime' : ''} robot-${e}" style="width:${taille}px;height:${taille}px" data-secours="${opts}" aria-hidden="true">`
-        + `<img src="${VISUELS}/robot-${equipe}-${e}.webp" alt="" width="${taille}" height="${taille}" draggable="false" onerror="RR.secoursRobot(this)">${trace}</span>`;
+        + `<img src="${imageTheme(`robot-${equipe}-${e}`) || `${VISUELS}/robot-${equipe}-${e}.webp`}" alt="" width="${taille}" height="${taille}" draggable="false" onerror="RR.secoursRobot(this)">${trace}</span>`;
     }
     return robotDessin(options);
   }
@@ -164,14 +206,23 @@ const RR = (() => {
 
   /** Icône d'obstacle ou de solution ; icône générique pour une paire ajoutée par le professeur. */
   function icone(id, taille = 32) {
+    const theme = imageTheme(id);
+    if (theme) {
+      return `<img class="icone icone-illustree" src="${theme}" width="${taille}" height="${taille}" alt="" draggable="false">`;
+    }
     if (ICONES_ILLUSTREES.includes(id)) {
       return `<img class="icone icone-illustree" src="${VISUELS}/${id}.webp" width="${taille}" height="${taille}" alt="" draggable="false" onerror="this.onerror=null;this.classList.remove('icone-illustree');this.src='/assets/icones/${id}.svg'">`;
     }
     if (ICONES.includes(id)) return `<img class="icone" src="/assets/icones/${id}.svg" width="${taille}" height="${taille}" alt="">`;
+    if (EMOJIS[id]) {
+      return `<span class="icone icone-emoji" style="width:${taille}px;height:${taille}px;font-size:${Math.round(taille * 0.78)}px" aria-hidden="true">${EMOJIS[id]}</span>`;
+    }
     return `<svg class="icone" width="${taille}" height="${taille}" viewBox="0 0 32 32" aria-hidden="true">
       <rect x="3" y="3" width="26" height="26" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>
       <text x="16" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">?</text></svg>`;
   }
+
+  const iconeConnue = (id) => Boolean(imageTheme(id) || ICONES_ILLUSTREES.includes(id) || ICONES.includes(id) || EMOJIS[id]);
 
   // ---------- Effets visuels (projecteur et écran élève) ----------
   // Cri et couleur de chaque obstacle connu ; une paire ajoutée par le professeur prend les valeurs par défaut.
@@ -184,6 +235,26 @@ const RR = (() => {
     trou: { cri: 'BOUM !', couleur: '#16161D', bord: '#4A4A57' },
     mur: { cri: 'BONK !', couleur: '#C2410C', bord: '#7C2D12' },
     rocher: { cri: 'BAM !', couleur: '#9CA3AF', bord: '#4A4A57' },
+    // Noël
+    'boule-neige': { cri: 'PAF !', couleur: '#FFFFFF', bord: '#BAE6FD' },
+    'cadeau-piege': { cri: 'SURPRISE !', couleur: '#E0362C', bord: '#16A34A' },
+    lutin: { cri: 'HI HI HI !', couleur: '#16A34A', bord: '#E0362C' },
+    renne: { cri: 'MEUH ?!', couleur: '#A16207', bord: '#713F12' },
+    // Halloween
+    toile: { cri: 'SCROTCH !', couleur: '#E5E7EB', bord: '#6B7280' },
+    fantome: { cri: 'BOUH !', couleur: '#F5F3FF', bord: '#7C3AED' },
+    'chauves-souris': { cri: 'FLAP FLAP !', couleur: '#4C1D95', bord: '#16161D' },
+    citrouille: { cri: 'BOUM !', couleur: '#F97316', bord: '#9A3412' },
+    // Pâques
+    oeuf: { cri: 'CRAC !', couleur: '#FEF3C7', bord: '#F59E0B' },
+    lapin: { cri: 'BOING !', couleur: '#F9A8D4', bord: '#DB2777' },
+    chocolat: { cri: 'SPLOUTCH !', couleur: '#7C4A1E', bord: '#4A2B10' },
+    cloche: { cri: 'DING DONG !', couleur: '#FACC15', bord: '#A16207' },
+    // Été
+    'bombe-eau': { cri: 'SPLASH !', couleur: '#38BDF8', bord: '#0369A1' },
+    'coup-soleil': { cri: 'AÏE !', couleur: '#F97316', bord: '#DC2626' },
+    crabe: { cri: 'CLAC CLAC !', couleur: '#EF4444', bord: '#991B1B' },
+    glace: { cri: 'FLOP !', couleur: '#F9A8D4', bord: '#FDE68A' },
   };
   const malus = (id) => MALUS[id] || { cri: 'BAM !', couleur: '#F2B705', bord: '#16161D' };
   const CONFETTIS = ['#E0362C', '#2563EB', '#16A34A', '#F2B705', '#7C3AED', '#F97316', '#DB2777', '#0891B2'];
@@ -296,7 +367,7 @@ const RR = (() => {
   }
 
   return {
-    robot, robotDessin, secoursRobot, VISUELS, pastille, carre, pion, coche, majuscule, icone, esc, el, malus, gerbe, pluieConfettis, onomatopee, mouvementReduit, CONFETTIS, decompte, format, fin, secondes, connecter, majDecomptes,
+    robot, robotDessin, secoursRobot, VISUELS, ambiance, EMOJIS, iconeConnue, pastille, carre, pion, coche, majuscule, icone, esc, el, malus, gerbe, pluieConfettis, onomatopee, mouvementReduit, CONFETTIS, decompte, format, fin, secondes, connecter, majDecomptes,
     set pause(v) { enPause = v; }, get pause() { return enPause; },
   };
 })();
