@@ -210,7 +210,8 @@ function planifier() {
 }
 
 // QR code de l'adresse élèves : caché par défaut (postes fixes), affichable depuis l'espace professeur.
-const afficherQr = () => config.afficherQr === true;
+// QR code affiché par défaut (élèves sur tablette ou téléphone) ; le professeur peut le masquer.
+const afficherQr = () => config.afficherQr !== false;
 
 // Historique des parties : bilan enregistré à chaque fin de partie (équipes et questions, sans pseudo).
 const historique = creerHistorique({ stockage });

@@ -41,6 +41,7 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Les illustrations faites avec ChatGPT (planche de sprites et décor de salle de techno) sont découpées dans `public/assets/visuels/` (WebP) : 8 robots × 3 états (normal, succès, bloqué), les 4 obstacles et 4 solutions « farces », le robot vainqueur (logo du projecteur) et le fond de piste (accueil du projecteur, podium, connexion élève).
 - `RR.robot()` affiche le robot illustré pour les 8 couleurs d'équipe ; le dessin SVG reste en secours (image absente ou couleur inconnue) via `RR.robotDessin()`. L'obstacle reçu se colle en petit sur le robot bloqué. `RR.icone()` fait de même pour les obstacles et solutions illustrés.
 - Le professeur choisit les couleurs des équipes (espace professeur, « Couleurs des équipes ») : une équipe conservée garde son code et ses élèves ; les élèves d'une couleur retirée doivent rejoindre une autre équipe. Le choix est enregistré (`config.json`, champ `couleurs`).
+- QR code : le grand QR de l'accueil du projecteur ne s'affichait jamais (règle CSS `display: none` jamais levée) et l'option était décochée par défaut. Il est maintenant affiché par défaut ; « Afficher le QR code » dans l'espace professeur le masque au besoin.
 - Vérifications : `npm test` (95 tests), partie simulée avec élèves factices, captures du projecteur, de l'écran élève et de l'espace professeur, test du secours SVG avec les images bloquées.
 
 <!-- suivi-maintenance:fin -->
