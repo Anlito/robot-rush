@@ -51,7 +51,20 @@ const BORNES_REGLAGES = {
 };
 
 // Paires obstacle / solution. « un », « le » et « sa » servent à écrire les messages du fil d'actions.
-const PAIRES_DEFAUT = [
+// Thème « farces » (par défaut) : chaque obstacle a un effet visuel sur l'écran des élèves visés.
+const PAIRES_FARCES = [
+  { obstacle: { id: 'tarte', nom: 'tarte à la crème', un: 'une tarte à la crème', le: 'la tarte à la crème' },
+    solution: { id: 'essuie-glace', nom: 'essuie-glace', un: 'un essuie-glace', le: "l'essuie-glace", sa: 'son essuie-glace' } },
+  { obstacle: { id: 'slime', nom: 'slime', un: 'du slime', le: 'le slime' },
+    solution: { id: 'aspirateur', nom: 'aspirateur', un: 'un aspirateur', le: "l'aspirateur", sa: 'son aspirateur' } },
+  { obstacle: { id: 'banane', nom: 'peau de banane', un: 'une peau de banane', le: 'la peau de banane' },
+    solution: { id: 'ventouses', nom: 'ventouses', un: 'des ventouses', le: 'les ventouses', sa: 'ses ventouses' } },
+  { obstacle: { id: 'bug', nom: 'bug', un: 'un bug', le: 'le bug' },
+    solution: { id: 'antivirus', nom: 'antivirus', un: 'un antivirus', le: "l'antivirus", sa: 'son antivirus' } },
+];
+
+// Thème « chantier » (version d'origine), proposé dans l'espace professeur.
+const PAIRES_CHANTIER = [
   { obstacle: { id: 'trou', nom: 'trou', un: 'un trou', le: 'le trou' },
     solution: { id: 'pont', nom: 'pont', un: 'un pont', le: 'le pont', sa: 'son pont' } },
   { obstacle: { id: 'mur', nom: 'mur', un: 'un mur', le: 'le mur' },
@@ -87,6 +100,8 @@ const LIBELLES_REGLAGES = {
 // Types dont la durée par défaut est « tempsQuestionLong ».
 const TYPES_LONGS = ['blocs', 'completer'];
 
+const PAIRES_DEFAUT = PAIRES_FARCES;
+
 module.exports = {
-  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, TYPES_LONGS, MOTS_SIGNALES,
+  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, PAIRES_FARCES, PAIRES_CHANTIER, TYPES_LONGS, MOTS_SIGNALES,
 };

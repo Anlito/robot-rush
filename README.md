@@ -20,6 +20,15 @@ Dossier de travail de référence : **Documents/RobotRush**. Dépôt : [Anlito/r
 
 Cette règle permet de reprendre le projet dans un autre outil local sans perdre les dernières améliorations. Une publication du site ne met pas automatiquement à jour les dossiers du PC.
 
+### Refonte visuelle « farces » — 3 décembre 2026
+
+- **Nouveaux obstacles et solutions (thème par défaut)** : tarte à la crème → essuie-glace, slime → aspirateur, peau de banane → ventouses, bug → antivirus, avec leurs icônes. L'ancien thème (trou, mur, rocher, boue) reste disponible dans *Obstacles et solutions* (boutons « Thème »). Une installation restée sur les 4 paires d'origine passe une fois au thème farces au démarrage ; un retour au chantier est ensuite gardé.
+- **Robots** : chaque équipe a son accessoire (crête, antennes, hélice, casquette, chapeau de magicien, casque audio, nœud, lunettes), des bras, des joues, un clignement d'yeux et une respiration ; bloqué, le robot a les yeux en croix, des étoiles et la trace du malus sur la tête.
+- **Projecteur** : l'obstacle part en projectile de l'équipe qui attaque vers l'équipe visée, puis éclaboussure, cri (« SPLAT ! », « SPLOTCH ! », « OUPS ! », « BZZZT ! ») et secousse du couloir ; bouclier et « PARÉ ! » pour une parade ; nuages de poussière quand un robot avance ; robots dans les cartes de la salle d'attente ; pluie de confettis sur le podium.
+- **Écran élève** : l'obstacle reçu arrive en plein écran avec son cri ; tant que l'équipe est bloquée, des traces restent sur les bords (crème, coulures de slime, peaux de banane qui glissent, messages d'erreur et bugs) sans cacher le bandeau ni le coin du bouton « Valider », et sans bloquer les clics ; un coup d'essuie-glace nettoie l'écran au déblocage. Confettis sur une bonne réponse, secousse sur une mauvaise.
+- Les animations sont coupées si l'ordinateur demande moins d'animations (`prefers-reduced-motion`).
+- Vérifications : `npm test` (91 tests), partie simulée à 4 et 8 équipes avec élèves factices, captures du projecteur et de l'écran élève.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -36,7 +45,7 @@ avec un obstacle. La course est projetée en classe.
 | Page | Pour qui | Rôle |
 |---|---|---|
 | `/course` | vidéoprojecteur | piste de toutes les équipes, chrono, fil d'actions, codes avant la partie, podium |
-| `/jouer` (ou `/`) | élèves | code d'équipe + pseudo, questions, choix d'action, bandeau d'état permanent |
+| `/jouer` (ou `/`) | élèves | code d'équipe + pseudo, questions, choix d'action, bandeau d'état permanent, effets des malus reçus |
 | `/admin` | professeur | parcours, équipes, réglages, codes, élèves, Démarrer / Pause / Arrêter |
 | `/test` | professeur, depuis un poste élève | diagnostic du réseau : « Connexion réussie », temps réel, rapidité |
 
