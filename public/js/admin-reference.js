@@ -1,5 +1,5 @@
 /* Admin · banque de référence sur GitHub : « Publier mes questions » (ordinateur du professeur)
- * et « Récupérer les questions publiées » (Raspberry Pi, version en ligne, autre ordinateur).
+ * et « Récupérer les questions publiées » (version en ligne, autre ordinateur).
  * Le jeton GitHub est collé ici par le professeur, envoyé une fois au serveur, et jamais renvoyé au navigateur.
  */
 'use strict';
@@ -37,7 +37,7 @@
     const blocPublier = !r.publication ? '' : r.relie
       ? `<div class="carte-ref"><b>Publier mes questions</b>
           <span>Envoie les questions, parcours et images de cet ordinateur sur GitHub (dépôt <code>${esc(r.depot)}</code>).
-          La Raspberry Pi les récupère à son prochain démarrage avec internet, la version en ligne à son redémarrage (2 à 3 minutes).</span>
+          Les autres installations les récupèrent avec « Récupérer les questions publiées ».</span>
           <div class="actions-ref"><button class="btn btn-primaire" type="button" data-publier>Publier maintenant</button>
           <button class="lien-bouton" type="button" data-delier>Délier GitHub</button></div></div>`
       : `<div class="carte-ref"><b>Relier cet ordinateur à GitHub (une seule fois)</b>
@@ -100,7 +100,7 @@
       }
       Admin.fermerModale();
       Admin.bandeau(rep.dejaAJour ? 'Rien de nouveau : la banque publiée est déjà celle de cet ordinateur.'
-        : `Questions publiées : ${compte(rep)}. La version en ligne se met à jour dans 2 à 3 minutes ; la Raspberry Pi à son prochain démarrage avec internet.`);
+        : `Questions publiées : ${compte(rep)}. Les autres installations peuvent maintenant les récupérer.`);
     }
 
     async function recuperer() {

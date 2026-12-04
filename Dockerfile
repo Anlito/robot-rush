@@ -1,4 +1,4 @@
-# Image du serveur Robot Rush (utilisée par Coolify, Fly.io et Railway ; Render utilise directement Node).
+# Image du serveur Robot Rush, construite par Coolify.
 FROM node:22-alpine
 
 WORKDIR /app
@@ -16,6 +16,6 @@ COPY seed ./seed
 COPY package.json banque.jso[n] ./
 
 EXPOSE 3000
-# Contrôle de santé (utilisé par Coolify ; Railway et Fly.io ont le leur).
+# Contrôle de santé (utilisé par Coolify, hôte 127.0.0.1).
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:${PORT:-3000}/sante || exit 1
 CMD ["node", "server/index.js"]

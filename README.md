@@ -113,22 +113,18 @@ double-clic sur `demarrer.bat`, pare-feu Windows, adresse et QR code pour les é
 Dossier tout prêt à copier sur le PC du professeur (jeu + Node.js portable + fiche de mise en place à imprimer) :
 `npm run dossier-local` → `dist/RobotRush/` et son archive ZIP.
 
-Sur **Raspberry Pi** (borne branchée en RJ45 et sur le vidéoprojecteur, installation en une commande) :
-[outils-pi/RASPBERRY-PI.md](outils-pi/RASPBERRY-PI.md).
-
 En bref : double-cliquer sur `demarrer.bat` (Mac : `demarrer.command`, Linux : `demarrer.sh`).
 Le script vérifie Node.js, installe les composants la première fois, crée `config-serveur.json`,
 puis lance le serveur et ouvre l'espace professeur. Le serveur, les polices, les icônes et le QR code fonctionnent localement ; les questions de blocs nécessitent Internet. Ressources locales : polices, icônes, QR code
 et bibliothèques sont dans le projet.
 
-## En ligne : Coolify, Railway, Render ou Fly.io
+## En ligne : Coolify
 
-**Guide pas à pas : [DEPLOIEMENT.md](DEPLOIEMENT.md)** (comparatif des coûts et limites, mise en place depuis GitHub,
-mot de passe, volume pour garder les questions, banque de départ `banque.json` pour Render gratuit).
+**Guide pas à pas : [DEPLOIEMENT.md](DEPLOIEMENT.md)** (mise en place dans Coolify depuis GitHub, mot de passe,
+volume `/data` pour garder les questions, mise à jour).
 
-Fichiers prêts : `railway.json`, `render.yaml`, `fly.toml`, `Dockerfile`. Le serveur reconnaît l'hébergeur,
-affiche son adresse publique aux élèves, utilise le volume permanent s'il existe, et garde l'espace professeur
-fermé tant que `ADMIN_PASSWORD` n'est pas défini. Les tests tournent sur GitHub à chaque envoi (`.github/workflows`).
+Coolify construit l'image avec le `Dockerfile`. Le serveur reconnaît Coolify, affiche son adresse publique aux élèves
+et garde l'espace professeur fermé tant que `ADMIN_PASSWORD` n'est pas défini. Les tests tournent sur GitHub à chaque envoi (`.github/workflows/tests.yml`).
 
 ## Lancer en ligne de commande
 
@@ -152,7 +148,7 @@ ou par variables d'environnement, prioritaires :
 | `port` | `PORT` | port d'écoute | 3000 |
 | `adressePublique` | `PUBLIC_URL` | adresse affichée aux élèves (hébergement en ligne) | adresse du PC sur le réseau local |
 | `ouvrirNavigateur` | `OUVRIR_NAVIGATEUR=1` | ouvrir l'espace professeur au démarrage | non |
-| | `DATA_DIR` | dossier des données | `data/` (ou le volume Railway) |
+| | `DATA_DIR` | dossier des données | `data/` (`/data` sur Coolify) |
 
 Une route `/sante` renvoie l'état du serveur (utilisée par les hébergeurs et le test de charge).
 
@@ -306,7 +302,7 @@ seed/            questions et parcours de départ
 test/            tests de la logique de jeu (node --test)
 tools/           élèves factices, test de charge, préparation du dossier local
 outils-salle/    fiche de mise en place à imprimer, modèle et fichier exemple pour l'IA
-render.yaml, railway.json, fly.toml, Dockerfile   déploiement en ligne
+Dockerfile                                     image construite par Coolify
 demarrer.bat     lancement Windows (double-clic) ; demarrer.command (Mac), demarrer.sh (Linux)
 design/          maquettes Claude Design (référence de l'interface)
 docs/            brief et cahier des charges
@@ -324,5 +320,5 @@ Les navigateurs ne reçoivent jamais la bonne réponse avant d'avoir répondu.
 3. **Autres types de questions** (fait) : remise en ordre, calcul, blocs (Blockly du distributeur de céréales), programme à compléter.
 4. **Admin complet** (fait) : éditeur de questions des 5 types avec aperçu, éditeur de parcours, obstacles modifiables,
    export / import JSON, sauvegarde automatique et copies de sécurité.
-5. **Déploiement** (fait) : Railway, Render et Fly.io prêts depuis GitHub, tests automatiques sur GitHub,
+5. **Déploiement** (fait) : en ligne sur Coolify (serveur personnel), tests automatiques sur GitHub,
    test de charge à 60 élèves (voir docs/test-charge.md).

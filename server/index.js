@@ -70,7 +70,7 @@ const reference = creerReference({ banque, stockage, depot: CONFIG_SERVEUR.depot
 const messageReference = reference.auDemarrage();
 if (messageReference) console.log(`  ${messageReference}`);
 
-// En ligne, sans volume permanent, data/ est effacé à chaque redémarrage (Render gratuit, par exemple).
+// En ligne, sans volume permanent, data/ est effacé à chaque redémarrage (volume oublié dans Coolify, par exemple).
 const STOCKAGE_EPHEMERE = Boolean(CONFIG_SERVEUR.hebergement) && !process.env.DATA_DIR && !reseau.hebergement().volume;
 // En ligne, l'admin est accessible depuis tout internet : le mot de passe par défaut est refusé.
 const MOT_DE_PASSE_MANQUANT = Boolean(CONFIG_SERVEUR.hebergement) && !CONFIG_SERVEUR.motDePasse;

@@ -3,7 +3,7 @@
 // Banque de référence : le fichier banque.json à la racine du dépôt GitHub.
 //
 // Le PC du professeur est la référence : il crée les questions puis les publie (bouton « Publier mes questions »).
-// Les autres installations (Raspberry Pi, Render, un autre PC) récupèrent la dernière banque publiée :
+// Les autres installations (serveur Coolify, un autre PC) récupèrent la dernière banque publiée :
 //  - automatiquement au démarrage, si un nouveau banque.json est arrivé avec la mise à jour du jeu
 //    et si la banque locale n'a pas été modifiée depuis la dernière synchronisation ;
 //  - à la demande, avec le bouton « Récupérer les questions publiées » (téléchargée depuis GitHub).

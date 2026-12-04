@@ -226,7 +226,7 @@
 
   Admin.ecouter('historique', recevoir);
   Admin.ecouter('admin:donnees', (d) => {
-    // Hébergement sans disque permanent (Render gratuit) : rappel d'exporter.
+    // Hébergement sans disque permanent (volume /data oublié) : rappel d'exporter.
     el('#avert-h').hidden = !d.stockageEphemere;
     charger();
   });

@@ -9,8 +9,8 @@ const { REGLAGES_DEFAUT, PAIRES_DEFAUT } = require('./constantes');
 // Aucune donnée d'élève n'est écrite sur le disque : les pseudos restent en mémoire le temps de la partie.
 
 const RACINE = path.join(__dirname, '..');
-// Volume permanent de Railway reconnu automatiquement ; sinon DATA_DIR, sinon ./data.
-const DOSSIER = path.resolve(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(RACINE, 'data'));
+// Dossier des données : DATA_DIR (volume /data sur Coolify), sinon ./data.
+const DOSSIER = path.resolve(process.env.DATA_DIR || path.join(RACINE, 'data'));
 // Banque de référence facultative (fichier exporté depuis l'admin, publié à la racine du dépôt GitHub) :
 // chargée au premier lancement, puis à chaque nouvelle publication (voir reference.js).
 const BANQUE_INITIALE = path.join(RACINE, 'banque.json');
