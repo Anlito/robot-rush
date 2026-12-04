@@ -45,7 +45,7 @@ const RR = (() => {
   };
 
   /** Applique l'ambiance reçue du serveur : attribut sur <body> (couleurs, fond) et calque de particules. */
-  function ambiance(a, { decor = true } = {}) {
+  function ambiance(a, { decor = true, parent = document.body } = {}) {
     if (!a || !a.id) return;
     const change = a.id !== ambianceCourante.id;
     ambianceCourante = { id: a.id, nom: a.nom, fichiers: a.fichiers || [] };
@@ -65,7 +65,7 @@ const RR = (() => {
       const style = `left:${Math.random() * 100}%;--t:${t}px;animation-duration:${9 + Math.random() * 12}s;animation-delay:-${Math.random() * 20}s;--derive:${(Math.random() - 0.5) * 160}px`;
       return forme === 'flocon' ? `<i class="particule-amb flocon ${p.sens}" style="${style}"></i>` : `<i class="particule-amb ${p.sens}" style="${style}">${forme}</i>`;
     }).join('');
-    document.body.appendChild(calque);
+    parent.appendChild(calque);
   }
 
   // Accessoire propre à chaque équipe (repérée par son symbole) : chaque robot a sa personnalité.

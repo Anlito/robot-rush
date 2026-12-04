@@ -51,6 +51,15 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Prompts ChatGPT : dossier projet `robot-rush/prompts-saisons-chatgpt.md` ; découpe d'une planche : `robot-rush/outils/decoupe-planche.py`.
 - Vérifications : `npm test` (96 tests), parties simulées dans les 4 saisons, captures projecteur et écran élève.
 
+### Visuels des 4 saisons, cartes transparentes et nouvelle piste — 4 décembre 2026
+
+- Les visuels ChatGPT des 4 saisons sont intégrés (`public/assets/visuels/noel|halloween|paques|ete/` : 8 robots déguisés × 3 états, 4 obstacles, 4 solutions, robot vainqueur, `fond.webp`, `piste.webp`).
+- Découpe des planches : `outils-salle/decoupe-planche.py` (numpy, pillow, scipy). Chaque forme d'un seul tenant est rangée dans la case où tombe son centre, ce qui garde les roues qui débordent et écarte les morceaux des cases voisines.
+- Projecteur : les cartes des équipes, du code et des meilleurs élèves sont semi-transparentes (flou léger) pour laisser voir le décor ; les particules de saison passent derrière les cartes ; voiles du fond allégés.
+- Piste classique redessinée : asphalte, vibreurs rouges et blancs, ligne centrale pointillée. Les saisons gardent leur propre piste illustrée.
+- Versions de cache : `commun.js?v=7`, `course.css?v=13`, `course.js?v=13`.
+- Vérifications : `npm test`, parties simulées dans les 5 ambiances, captures accueil et course.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé

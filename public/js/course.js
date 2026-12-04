@@ -376,7 +376,7 @@
   const socket = RR.connecter({ role: 'course' });
   socket.on('etat', (e) => {
     etat = e;
-    RR.ambiance(e.ambiance);
+    RR.ambiance(e.ambiance, { parent: el('#scene') }); // particules derrière les cartes, devant le décor
     // Logo : robot vainqueur de la saison s'il a été déposé, sinon celui de base.
     const a = e.ambiance || {};
     const logo = el('#logo .logo-illustre');
