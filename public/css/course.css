@@ -205,18 +205,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: var(--encr
 /* Visuels ChatGPT : logo illustré et décor de salle de techno derrière l'accueil et le podium */
 .logo-illustre { height: 64px; width: auto; display: block; }
 #vue-lobby, #vue-fin {
-  background: linear-gradient(rgba(245, 242, 234, .8), rgba(245, 242, 234, .68)), url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat;
+  background: linear-gradient(rgba(245, 242, 234, .45), rgba(245, 242, 234, .3)), url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat;
 }
 
 /* Ambiances de saison : le fond du thème (s'il a été déposé) passe devant le fond standard, avec une teinte */
 body[data-ambiance="noel"] #vue-lobby, body[data-ambiance="noel"] #vue-fin {
-  background: linear-gradient(rgba(224, 242, 254, .78), rgba(240, 249, 255, .7)), url('/assets/visuels/noel/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+  background: linear-gradient(rgba(224, 242, 254, .35), rgba(240, 249, 255, .2)), url('/assets/visuels/noel/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
 body[data-ambiance="halloween"] #vue-lobby, body[data-ambiance="halloween"] #vue-fin {
-  background: linear-gradient(rgba(253, 186, 116, .72), rgba(167, 139, 250, .7)), url('/assets/visuels/halloween/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+  background: linear-gradient(rgba(253, 186, 116, .25), rgba(167, 139, 250, .2)), url('/assets/visuels/halloween/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
 body[data-ambiance="paques"] #vue-lobby, body[data-ambiance="paques"] #vue-fin {
-  background: linear-gradient(rgba(252, 231, 243, .76), rgba(236, 252, 203, .68)), url('/assets/visuels/paques/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+  background: linear-gradient(rgba(252, 231, 243, .3), rgba(236, 252, 203, .2)), url('/assets/visuels/paques/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
 body[data-ambiance="ete"] #vue-lobby, body[data-ambiance="ete"] #vue-fin {
-  background: linear-gradient(rgba(254, 249, 195, .76), rgba(224, 242, 254, .68)), url('/assets/visuels/ete/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
+  background: linear-gradient(rgba(254, 249, 195, .3), rgba(224, 242, 254, .2)), url('/assets/visuels/ete/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center 70% / cover no-repeat; }
 /* Bandeau du haut aux couleurs de la saison */
 body[data-ambiance="noel"] .barre { box-shadow: inset 0 -6px 0 #E0362C, inset 0 -12px 0 #16A34A; }
 body[data-ambiance="halloween"] .barre { box-shadow: inset 0 -6px 0 #F97316, inset 0 -12px 0 #6D28D9; }
@@ -259,3 +259,36 @@ body[data-ambiance="ete"] .piste {
     linear-gradient(transparent 82%, #7DD3FC 82% 88%, #38BDF8 88%),
     radial-gradient(circle at 40% 40%, #F5D78E 0 2px, transparent 3px) 0 0 / 24px 20px,
     linear-gradient(#FEF3C7, #FCD98A); }
+
+/* Particules de saison : dans la scène, entre le décor et les cartes (elles ne passent plus sur les codes) */
+#scene > #calque-ambiance { position: absolute; z-index: 1; }
+#scene > .vue > * { position: relative; z-index: 2; }
+
+/* Cartes semi-transparentes : le décor se devine derrière */
+.carte-code { background: rgba(255, 255, 255, .74); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.carte-code .bandeau { opacity: .94; }
+.carte, .meilleur { background: rgba(255, 255, 255, .84); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+
+/* ----- Piste classique : asphalte, bordures rouge et blanc, ligne centrale ----- */
+body:not([data-ambiance]) .piste, body[data-ambiance="classique"] .piste {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .06) 0 50%, transparent 50%) 0 0 / 80px 100%,
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .07) 0 1.5px, transparent 2px) 0 0 / 14px 12px,
+    radial-gradient(circle at 70% 70%, rgba(0, 0, 0, .18) 0 1.5px, transparent 2px) 0 0 / 11px 13px,
+    linear-gradient(#55596A, #44475A 50%, #55596A);
+}
+body:not([data-ambiance]) .couloir, body[data-ambiance="classique"] .couloir { --graduation: rgba(255, 255, 255, .14); }
+/* Vibreurs rouge et blanc en haut et en bas de chaque couloir */
+.piste::before, .piste::after { content: ''; position: absolute; left: 0; right: 0; height: 9px; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #E0362C 0 22px, #fff 22px 44px); }
+.piste::before { top: 0; border-bottom: 2px solid rgba(22, 22, 29, .5); }
+.piste::after { bottom: 0; border-top: 2px solid rgba(22, 22, 29, .5); }
+body[data-ambiance="noel"] .piste::before, body[data-ambiance="noel"] .piste::after,
+body[data-ambiance="halloween"] .piste::before, body[data-ambiance="halloween"] .piste::after,
+body[data-ambiance="paques"] .piste::before, body[data-ambiance="paques"] .piste::after,
+body[data-ambiance="ete"] .piste::before, body[data-ambiance="ete"] .piste::after { display: none; }
+body:not([data-ambiance]) .rail::after, body[data-ambiance="classique"] .rail::after { border-top: 4px dashed rgba(255, 255, 255, .55); }
+.depart { box-shadow: 0 0 0 3px rgba(255, 255, 255, .25); }
+
+/* Titres de l'accueil et du podium lisibles sur le décor */
+.lobby-tete, .fin-titres { background: rgba(255, 255, 255, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 3px solid var(--encre); border-radius: 22px; padding: 14px 24px; }
