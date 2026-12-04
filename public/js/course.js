@@ -59,9 +59,7 @@
     const a = etat.adresse;
     el('#nb-connectes').textContent = etat.nbConnectes;
     el('#adresse-lobby').textContent = a.courte;
-    el('#adresse-autres').textContent = a.sansReseau
-      ? 'Aucun réseau détecté sur ce PC : branchez-le au réseau du collège.'
-      : `${etat.afficherQr ? 'Ou scanne le QR code · a' : 'A'}dresse complète : ${a.complete}`;
+    el('#adresse-autres').textContent = `${etat.afficherQr ? 'Ou scanne le QR code · a' : 'A'}dresse complète : ${a.complete}`;
     const n = etat.equipes.length;
     const colonnes = n <= 4 ? n : 4;
     const grille = el('#cartes-codes');

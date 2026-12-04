@@ -1,30 +1,15 @@
 'use strict';
 
 const os = require('node:os');
-const fs = require('node:fs');
-const path = require('node:path');
 
-// Configuration du serveur : variables d'environnement, sinon config-serveur.json à la racine du projet.
+// Configuration du serveur : variables d'environnement (réglées dans Coolify).
 function lireConfigServeur() {
-  const fichier = path.join(__dirname, '..', 'config-serveur.json');
-  let fichierConfig = {};
-  if (fs.existsSync(fichier)) {
-    try {
-      // Le Bloc-notes de Windows peut ajouter une marque invisible (BOM) en tête de fichier : on l'ignore.
-      fichierConfig = JSON.parse(fs.readFileSync(fichier, 'utf8').replace(/^\uFEFF/, ''));
-    } catch (e) {
-      console.error(`Le fichier config-serveur.json est mal écrit (${e.message}). Il est ignoré.`);
-    }
-  }
   const h = hebergement();
   return {
-    port: Number(process.env.PORT || fichierConfig.port) || 3000,
-    motDePasse: process.env.ADMIN_PASSWORD || fichierConfig.motDePasse || null,
-    adressePublique: (process.env.PUBLIC_URL || fichierConfig.adressePublique || h.adresse || '').replace(/\/$/, '') || null,
-    ouvrirNavigateur: process.env.OUVRIR_NAVIGATEUR === '1' || fichierConfig.ouvrirNavigateur === true,
+    port: Number(process.env.PORT) || 3000,
+    motDePasse: process.env.ADMIN_PASSWORD || null,
+    adressePublique: (process.env.PUBLIC_URL || h.adresse || '').replace(/\/$/, '') || null,
     hebergement: h.nom,
-    // Dépôt GitHub où la banque de référence (banque.json) est publiée.
-    depotGithub: process.env.DEPOT_GITHUB || fichierConfig.depotGithub || 'Anlito/robot-rush',
   };
 }
 
@@ -33,21 +18,12 @@ function lireConfigServeur() {
  * nom, adresse publique, et dossier de données permanent (volume) s'il y en a un.
  */
 function hebergement(e = process.env) {
-  if (e.RENDER === 'true' || e.RENDER_EXTERNAL_URL) {
-    return { nom: 'Render', adresse: e.RENDER_EXTERNAL_URL || null, volume: null };
-  }
-  if (e.RAILWAY_ENVIRONMENT || e.RAILWAY_PUBLIC_DOMAIN || e.RAILWAY_PROJECT_ID) {
-    return { nom: 'Railway', adresse: e.RAILWAY_PUBLIC_DOMAIN ? `https://${e.RAILWAY_PUBLIC_DOMAIN}` : null, volume: e.RAILWAY_VOLUME_MOUNT_PATH || null };
-  }
   if (e.COOLIFY_URL || e.COOLIFY_FQDN || e.COOLIFY_RESOURCE_UUID) {
     // Coolify (serveur personnel) : COOLIFY_URL peut contenir plusieurs adresses séparées par des virgules ;
     // COOLIFY_FQDN donne seulement le nom de domaine. On prend la première, en HTTPS si rien n'est précisé.
     const premiere = String(e.COOLIFY_URL || e.COOLIFY_FQDN || '').split(',')[0].trim();
     const adresse = premiere ? (/^https?:\/\//.test(premiere) ? premiere : `https://${premiere}`) : null;
     return { nom: 'Coolify', adresse, volume: null };
-  }
-  if (e.FLY_APP_NAME) {
-    return { nom: 'Fly.io', adresse: `https://${e.FLY_APP_NAME}.fly.dev`, volume: null };
   }
   return { nom: null, adresse: null, volume: null };
 }
@@ -89,7 +65,7 @@ function ecouter(serveur, portSouhaite) {
         } else if (e.code === 'EADDRINUSE') {
           reject(new Error(`Les ports ${portSouhaite} à ${port} sont tous occupés. Fermez l'autre programme ou choisissez un autre port.`));
         } else if (e.code === 'EACCES') {
-          reject(new Error(`Windows refuse d'utiliser le port ${port}. Choisissez un port au-dessus de 1024 (par exemple 3000).`));
+          reject(new Error(`Port ${port} refusé : choisissez un port au-dessus de 1024 (variable PORT).`));
         } else {
           reject(e);
         }
@@ -101,10 +77,4 @@ function ecouter(serveur, portSouhaite) {
   });
 }
 
-function ouvrirNavigateur(url) {
-  const { exec } = require('node:child_process');
-  const commande = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
-  exec(commande, () => { /* sans navigateur : on ignore */ });
-}
-
-module.exports = { lireConfigServeur, hebergement, adressesLocales, ecouter, ouvrirNavigateur };
+module.exports = { lireConfigServeur, hebergement, adressesLocales, ecouter };

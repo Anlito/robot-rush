@@ -421,7 +421,6 @@
     el('#adresse-complete').textContent = a.complete;
     el('#adresse-test').textContent = `${a.base}/test`;
     el('#adresse-autres').textContent = a.autres.length ? `Si ça ne marche pas, autre adresse possible : ${a.autres.join(' ou ')}` : '';
-    el('#alerte-reseau').hidden = !a.sansReseau;
     const qr = el('#qr');
     qr.hidden = !etat.afficherQr;
     el('#carte-adresse').classList.toggle('sans-qr', !etat.afficherQr);

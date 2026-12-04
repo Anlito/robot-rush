@@ -1,7 +1,6 @@
 /* Projecteur · son : fanfare de victoire jouée à la fin de la course.
  * Synthétisée dans le navigateur (Web Audio) : aucun fichier audio, rien à télécharger.
  * Les navigateurs n'autorisent le son qu'après un clic sur la page : le bouton « Son » sert aussi à l'activer.
- * (Sur la Raspberry Pi, le navigateur plein écran est lancé avec le son autorisé d'office.)
  */
 'use strict';
 

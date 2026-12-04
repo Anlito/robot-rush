@@ -7,8 +7,8 @@
 <link rel="icon" href="/assets/robots/robot-verte-normal.svg">
 <link rel="stylesheet" href="/fonts/polices.css?v=4">
 <link rel="stylesheet" href="/css/commun.css?v=6">
-<link rel="stylesheet" href="/css/admin.css?v=23">
-<link rel="stylesheet" href="/css/admin-banque.css?v=12">
+<link rel="stylesheet" href="/css/admin.css?v=24">
+<link rel="stylesheet" href="/css/admin-banque.css?v=13">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
       <input id="mdp" type="password" autocomplete="current-password" required></div>
     <p class="erreur" id="erreur-acces" role="alert" hidden></p>
     <button class="btn btn-primaire btn-large" type="submit">Entrer</button>
-    <span class="aide">Défini dans la configuration du serveur (fichier <code>config-serveur.json</code>). Les élèves n'ont jamais accès à cette page.</span>
+    <span class="aide">Défini dans Coolify (variable <code>ADMIN_PASSWORD</code>). Les élèves n'ont jamais accès à cette page.</span>
   </form>
 </main>
 
@@ -37,15 +37,13 @@
       <span class="lien-partie">Ouvrir <a href="/course" target="_blank" rel="noopener">/course</a> au projecteur</span>
       <button class="btn btn-petit lien-banque" id="btn-importer" type="button">Importer<span class="si-large"> JSON</span></button>
       <button class="btn btn-petit lien-banque" id="btn-exporter" type="button">Exporter<span class="si-large"> JSON</span></button>
-      <button class="btn btn-petit lien-banque" id="btn-publier" type="button">Publier mes questions</button>
       <input type="file" id="fichier-import" accept=".json,application/json" hidden>
       <button class="lien-bouton" id="btn-deconnexion" type="button">Déconnexion</button></div>
   </header>
   <p class="bandeau-message" id="bandeau-message" role="status" hidden></p>
-  <p class="bandeau-reference" id="bandeau-reference" hidden></p>
   <p class="avert-stockage" id="avert-stockage" hidden><b>Attention :</b> sur cet hébergement, les questions et parcours créés ici
-    sont effacés à chaque redémarrage du serveur. Créez vos questions sur votre ordinateur, puis bouton « Publier mes questions » :
-    cette version en ligne repart toujours de la dernière banque publiée.</p>
+    sont effacés à chaque redémarrage du serveur. Dans Coolify, ajoutez un volume monté sur <code>/data</code> et la variable
+    <code>DATA_DIR=/data</code> (voir DEPLOIEMENT.md). En attendant, exportez vos questions (Exporter JSON).</p>
 
   <div class="mise-en-page vue-admin" id="vue-partie">
     <!-- Colonne de lancement -->
@@ -86,7 +84,7 @@
       <div class="champ"><div class="ligne-titre"><label>Obstacles → solutions</label><button class="lien-bouton lien-petit" id="btn-paires" type="button">Modifier</button></div>
         <div class="paires" id="paires"></div></div>
       <p class="erreur" id="erreur-config" role="alert" hidden></p>
-      <p class="aide avert-mdp" id="avert-mdp" hidden>Le mot de passe est encore « robot ». Pour le changer : ouvrir le fichier <code>config-serveur.json</code> du dossier Robot Rush avec le Bloc-notes, modifier <code>motDePasse</code>, puis relancer le jeu.</p>
+      <p class="aide avert-mdp" id="avert-mdp" hidden>Le mot de passe est encore « robot ». Pour le changer : dans Coolify, variable <code>ADMIN_PASSWORD</code> de l'application, puis Redeploy.</p>
     </aside>
 
     <main class="principal">
@@ -116,7 +114,6 @@
           <span class="adresse-autres" id="adresse-autres"></span>
           <label class="case-a-cocher case-qr"><input type="checkbox" id="afficherQr">
             <span>Afficher le QR code <span class="gris">(au projecteur et ici : pour des tablettes ou téléphones)</span></span></label>
-          <span class="alerte-reseau" id="alerte-reseau" hidden>Aucun réseau détecté : branchez le PC au réseau du collège (câble ou Wi-Fi), puis attendez quelques secondes.</span>
         </div>
         <details class="aide-connexion">
           <summary>Si les élèves n'arrivent pas à se connecter</summary>
@@ -185,11 +182,10 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/commun.js?v=7"></script>
 <script src="/js/blocs.js?v=6"></script>
-<script src="/js/admin.js?v=114"></script>
+<script src="/js/admin.js?v=115"></script>
 <script src="/js/admin-questions.js?v=9"></script>
 <script src="/js/admin-parcours.js?v=7"></script>
 <script src="/js/admin-fichiers.js?v=4"></script>
-<script src="/js/admin-reference.js?v=2"></script>
 <script src="/js/admin-historique.js?v=4"></script>
 </body>
 </html>

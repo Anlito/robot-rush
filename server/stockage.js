@@ -9,11 +9,8 @@ const { REGLAGES_DEFAUT, PAIRES_DEFAUT } = require('./constantes');
 // Aucune donnée d'élève n'est écrite sur le disque : les pseudos restent en mémoire le temps de la partie.
 
 const RACINE = path.join(__dirname, '..');
-// Volume permanent de Railway reconnu automatiquement ; sinon DATA_DIR, sinon ./data.
-const DOSSIER = path.resolve(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(RACINE, 'data'));
-// Banque de référence facultative (fichier exporté depuis l'admin, publié à la racine du dépôt GitHub) :
-// chargée au premier lancement, puis à chaque nouvelle publication (voir reference.js).
-const BANQUE_INITIALE = path.join(RACINE, 'banque.json');
+// Dossier des données : DATA_DIR (volume /data sur Coolify), sinon ./data.
+const DOSSIER = path.resolve(process.env.DATA_DIR || path.join(RACINE, 'data'));
 const DOSSIER_IMAGES = path.join(DOSSIER, 'images');
 const DOSSIER_SAUVEGARDES = path.join(DOSSIER, 'sauvegardes');
 const SEED = path.join(RACINE, 'seed');
@@ -91,18 +88,7 @@ const contenuDeTest = (cle) => FICHIERS[cle].defaut();
 /** true si la banque vient d'être créée à ce lancement (premier démarrage, ou disque effacé). */
 const banqueNeuve = () => crees.has('questions');
 
-/** Contenu de banque.json (banque de référence publiée), ou null s'il n'y en a pas ou s'il est illisible. */
-function lireBanqueReference() {
-  if (!fs.existsSync(BANQUE_INITIALE)) return null;
-  try {
-    return lireJson(BANQUE_INITIALE);
-  } catch (e) {
-    console.error(`  Le fichier banque.json est illisible (${e.message}) : il est ignoré.`);
-    return null;
-  }
-}
-
-/** Petits fichiers annexes du dossier de données (état de la publication, liaison GitHub). */
+/** Petits fichiers annexes du dossier de données (historique des parties). */
 function lireAnnexe(nom) {
   const fichier = path.join(DOSSIER, nom);
   if (!fs.existsSync(fichier)) return null;
@@ -117,17 +103,7 @@ function ecrireAnnexe(nom, valeur) {
   fs.renameSync(tmp, fichier);
 }
 
-/** Copie de la banque actuelle avant de la remplacer (en plus de la copie du jour). */
-function copieAvantRemplacement(etiquette) {
-  fs.mkdirSync(DOSSIER_SAUVEGARDES, { recursive: true });
-  const horodatage = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  for (const cle of ['questions', 'parcours']) {
-    const fichier = path.join(DOSSIER, FICHIERS[cle].nom);
-    if (fs.existsSync(fichier)) fs.copyFileSync(fichier, path.join(DOSSIER_SAUVEGARDES, `${cle}-${etiquette}-${horodatage}.json`));
-  }
-}
-
 module.exports = {
-  charger, sauver, banqueNeuve, contenuDeTest, lireBanqueReference, lireAnnexe, ecrireAnnexe, copieAvantRemplacement,
+  charger, sauver, banqueNeuve, contenuDeTest, lireAnnexe, ecrireAnnexe,
   DOSSIER, DOSSIER_IMAGES, DOSSIER_SAUVEGARDES,
 };

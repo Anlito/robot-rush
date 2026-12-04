@@ -75,6 +75,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - `outils-salle/MODELE-QUESTIONS-IA.md` décrit les 4 types qu'une IA peut créer (l'image à cliquer se fait dans l'espace professeur) ; le fichier exemple contient une question de chacun. `tools/eleves-factices.js` sait y répondre.
 - Vérifications : `npm test` (108 tests), aperçu élève des 5 types, éditeur (tri, tracé de zones), partie simulée avec uniquement les nouveaux types.
 
+### Version allégée pour le serveur Coolify — 4 décembre 2026
+
+- Robot Rush tourne seulement sur Coolify : retrait du mode PC local (lanceurs `demarrer.*`, `Lancer Robot Rush.vbs`, `MODE-LOCAL.md`, dossier ZIP, fiche de mise en place, `config-serveur.json`, ouverture du navigateur, alerte « aucun réseau »), du Raspberry Pi (`outils-pi/`), de Railway, Render et Fly.io (fichiers de config, workflow Fly), et de la publication des questions sur GitHub (`reference.js`, boutons « Publier » / « Récupérer », `banque.json`).
+- Réglages par variables d'environnement seulement (`PORT`, `ADMIN_PASSWORD`, `PUBLIC_URL`, `DATA_DIR`). Sauvegarde des questions : copies quotidiennes dans `/data/sauvegardes` et bouton Exporter JSON.
+- Tout reste récupérable dans l'historique Git (commit précédant cette version).
+- Vérifications : `npm test`, démarrage du serveur, espace professeur et projecteur.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -105,30 +112,13 @@ importable) : à joindre à l'IA. Une copie de ces deux fichiers est proposée a
 
 L’accès professeur se configure pour chaque installation. Aucune valeur de mot de passe n’est indiquée dans ce README.
 
-## Mode local : le jeu sur le PC du professeur
+## En ligne : Coolify
 
-**Guide pas à pas pour les enseignants : [MODE-LOCAL.md](MODE-LOCAL.md)** (installation de Node.js ou version portable,
-double-clic sur `demarrer.bat`, pare-feu Windows, adresse et QR code pour les élèves, page `/test`, dépannage).
+**Guide pas à pas : [DEPLOIEMENT.md](DEPLOIEMENT.md)** (mise en place dans Coolify depuis GitHub, mot de passe,
+volume `/data` pour garder les questions, mise à jour).
 
-Dossier tout prêt à copier sur le PC du professeur (jeu + Node.js portable + fiche de mise en place à imprimer) :
-`npm run dossier-local` → `dist/RobotRush/` et son archive ZIP.
-
-Sur **Raspberry Pi** (borne branchée en RJ45 et sur le vidéoprojecteur, installation en une commande) :
-[outils-pi/RASPBERRY-PI.md](outils-pi/RASPBERRY-PI.md).
-
-En bref : double-cliquer sur `demarrer.bat` (Mac : `demarrer.command`, Linux : `demarrer.sh`).
-Le script vérifie Node.js, installe les composants la première fois, crée `config-serveur.json`,
-puis lance le serveur et ouvre l'espace professeur. Le serveur, les polices, les icônes et le QR code fonctionnent localement ; les questions de blocs nécessitent Internet. Ressources locales : polices, icônes, QR code
-et bibliothèques sont dans le projet.
-
-## En ligne : Coolify, Railway, Render ou Fly.io
-
-**Guide pas à pas : [DEPLOIEMENT.md](DEPLOIEMENT.md)** (comparatif des coûts et limites, mise en place depuis GitHub,
-mot de passe, volume pour garder les questions, banque de départ `banque.json` pour Render gratuit).
-
-Fichiers prêts : `railway.json`, `render.yaml`, `fly.toml`, `Dockerfile`. Le serveur reconnaît l'hébergeur,
-affiche son adresse publique aux élèves, utilise le volume permanent s'il existe, et garde l'espace professeur
-fermé tant que `ADMIN_PASSWORD` n'est pas défini. Les tests tournent sur GitHub à chaque envoi (`.github/workflows`).
+Coolify construit l'image avec le `Dockerfile`. Le serveur reconnaît Coolify, affiche son adresse publique aux élèves
+et garde l'espace professeur fermé tant que `ADMIN_PASSWORD` n'est pas défini. Les tests tournent sur GitHub à chaque envoi (`.github/workflows/tests.yml`).
 
 ## Lancer en ligne de commande
 
@@ -144,15 +134,14 @@ Le serveur écoute sur toutes les cartes réseau (`0.0.0.0`). La console affiche
 l'adresse du projecteur, de l'espace professeur et de la page de diagnostic.
 Si le port est occupé, le serveur prend le suivant et l'affiche.
 
-Réglages du serveur, dans `config-serveur.json` (modèle : `config-serveur.exemple.json`)
-ou par variables d'environnement, prioritaires :
+Réglages du serveur, par variables d'environnement (dans Coolify) :
 
-| Fichier | Variable | Rôle | Défaut |
-|---|---|---|---|
-| `port` | `PORT` | port d'écoute | 3000 |
-| `adressePublique` | `PUBLIC_URL` | adresse affichée aux élèves (hébergement en ligne) | adresse du PC sur le réseau local |
-| `ouvrirNavigateur` | `OUVRIR_NAVIGATEUR=1` | ouvrir l'espace professeur au démarrage | non |
-| | `DATA_DIR` | dossier des données | `data/` (ou le volume Railway) |
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `PORT` | port d'écoute | 3000 |
+| `ADMIN_PASSWORD` | mot de passe de l'espace professeur | `robot` en développement ; obligatoire sur Coolify |
+| `PUBLIC_URL` | adresse affichée aux élèves | adresse donnée par Coolify, sinon celle du PC |
+| `DATA_DIR` | dossier des données | `data/` (`/data` sur Coolify) |
 
 Une route `/sante` renvoie l'état du serveur (utilisée par les hébergeurs et le test de charge).
 
@@ -296,7 +285,7 @@ server/
   paires.js      paires obstacle / solution (formes déduites du genre)
   images.js      images des questions (type vérifié sur le contenu)
   stockage.js    fichiers JSON, copies de sécurité
-  reseau.js      adresse IP locale, port de secours, config-serveur.json
+  reseau.js      configuration (variables d'environnement), détection de Coolify, port de secours
 public/          pages /course, /jouer, /admin, /test, styles, scripts, SVG, polices embarquées
   js/questions.js  affichage des 5 types de questions (élève et aperçu)
   js/admin*.js     espace professeur : partie, questions, parcours, fichiers
@@ -304,10 +293,9 @@ public/          pages /course, /jouer, /admin, /test, styles, scripts, SVG, pol
   Blockly : module central de Labo Blocs en ligne
 seed/            questions et parcours de départ
 test/            tests de la logique de jeu (node --test)
-tools/           élèves factices, test de charge, préparation du dossier local
-outils-salle/    fiche de mise en place à imprimer, modèle et fichier exemple pour l'IA
-render.yaml, railway.json, fly.toml, Dockerfile   déploiement en ligne
-demarrer.bat     lancement Windows (double-clic) ; demarrer.command (Mac), demarrer.sh (Linux)
+tools/           élèves factices, test de charge
+outils-salle/    modèle et fichier exemple pour l'IA, découpe des planches ChatGPT
+Dockerfile                                     image construite par Coolify
 design/          maquettes Claude Design (référence de l'interface)
 docs/            brief et cahier des charges
 ```
@@ -324,5 +312,5 @@ Les navigateurs ne reçoivent jamais la bonne réponse avant d'avoir répondu.
 3. **Autres types de questions** (fait) : remise en ordre, calcul, blocs (Blockly du distributeur de céréales), programme à compléter.
 4. **Admin complet** (fait) : éditeur de questions des 5 types avec aperçu, éditeur de parcours, obstacles modifiables,
    export / import JSON, sauvegarde automatique et copies de sécurité.
-5. **Déploiement** (fait) : Railway, Render et Fly.io prêts depuis GitHub, tests automatiques sur GitHub,
+5. **Déploiement** (fait) : en ligne sur Coolify (serveur personnel), tests automatiques sur GitHub,
    test de charge à 60 élèves (voir docs/test-charge.md).

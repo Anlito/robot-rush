@@ -17,7 +17,6 @@ exact du fichier. Le fichier qu'elle produit s'importe directement dans le jeu.
 3. Dans l'espace professeur : **Importer JSON** → `questions-ia.json` → **Ajouter à ma banque**.
 4. **Relire chaque question** (bouton *Aperçu élève*) : une IA se trompe parfois. Les questions mal remplies sont
    marquées « ! » et ne sont pas posées tant qu'elles ne sont pas corrigées.
-5. Quand tout est bon : **Publier mes questions**.
 
 ---
 
