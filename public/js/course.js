@@ -44,7 +44,12 @@
     for (const e of etat.equipes) t = t.replace(new RegExp(`\\b${e.nom}\\b( !)?`, 'g'), (m) => `<b>${m}</b>`);
     return t;
   }
+  // Cases spéciales, séries et aspiration : petits pictogrammes.
+  const PICTOS = { turbo: '🚀', bouclier: '🛡️', coffre: '🎁', serie: '🔥', aspiration: '💨' };
+  const picto = (cle, taille) => `<span class="picto" style="font-size:${Math.round(taille * 0.8)}px;width:${taille}px">${PICTOS[cle]}</span>`;
   function iconeFil(f, taille) {
+    if (f.type === 'case' && f.case !== 'coffre') return picto(f.case, taille);
+    if (f.type === 'serie' || f.type === 'aspiration') return picto(f.type, taille);
     const id = f.type === 'attaque' || f.type === 'repart' ? f.obstacle : f.solution;
     return id ? icone(id, taille) : `<span style="width:${taille}px"></span>`;
   }
@@ -92,13 +97,14 @@
           ${pastille(e.symbole, grand ? 64 : 48)}
           <div class="textes"><span class="nom ${e.nom.length > 8 ? 'long' : ''}">${grand ? 'Équipe ' : ''}${esc(e.nom)}</span><span class="pos"></span></div>
         </div>
-        <div class="piste"><div class="rail"><div class="depart"></div><div class="arrivee"></div>
-          <div class="coureur"><div class="col"><div class="halo"></div><div class="stock"></div></div><div class="blocage" hidden></div></div>
+        <div class="piste"><div class="rail"><div class="depart"></div><div class="arrivee"></div><div class="cases-speciales"></div>
+          <div class="coureur"><span class="vent" aria-hidden="true">💨</span><div class="col"><div class="halo"></div><div class="stock"></div></div><div class="blocage" hidden></div></div>
         </div></div>
         <div class="chantier-bas bandes" hidden></div>
       </div>`).join('');
     gabarit = `${n}`;
     precedent = {};
+    clesCases = '';
   }
 
   // Rejoue une animation CSS puis retire la classe (pour qu'un nouvel élément ne la relance pas).
@@ -110,10 +116,30 @@
     noeud[`fin-${classe}`] = setTimeout(() => noeud.classList.remove(classe), 700);
   }
 
+  // Cases spéciales : les mêmes dans chaque couloir ; celles déjà franchies par l'équipe s'estompent.
+  let clesCases = '';
+  function majCasesSpeciales(t, L) {
+    const cases = etat.cases || [];
+    const cle = `${L}|${cases.map((c) => `${c.position}${c.type}`).join(',')}`;
+    if (cle !== clesCases) {
+      clesCases = cle;
+      for (const e of etat.equipes) {
+        el(`#couloir-${e.id} .cases-speciales`).innerHTML = cases.map((c) => `
+          <div class="case-speciale case-${c.type}" data-position="${c.position}" style="left:${((c.position - 0.5) / L) * 100}%;width:${100 / L}%"
+            title="${c.type}">${picto(c.type, Math.round(t.tuile * 0.8))}</div>`).join('');
+      }
+    }
+    for (const e of etat.equipes) {
+      el(`#couloir-${e.id} .cases-speciales`).querySelectorAll('.case-speciale')
+        .forEach((d) => d.classList.toggle('prise', e.position >= Number(d.dataset.position)));
+    }
+  }
+
   function majCouloirs() {
     if (gabarit !== `${etat.equipes.length}` || !el('#couloir-0')) construireCouloirs();
     const t = tailles();
     const L = etat.reglages.longueur;
+    majCasesSpeciales(t, L);
     const maintenant = performance.now();
     for (const e0 of etat.equipes) {
       // Projectile encore en vol : l'équipe visée ne s'affiche bloquée qu'à l'impact.
@@ -126,6 +152,7 @@
       const coureur = c.querySelector('.coureur');
       coureur.style.left = `${(e.position / L) * 100}%`;
       coureur.style.transform = `translate(-${t.decal}px, -50%)`;
+      coureur.classList.toggle('aspiration', Boolean(e.aspiration));
 
       const etatRobot = e.blocage ? 'bloque' : e.succesRestantMs > 0 ? 'succes' : 'normal';
       const cleRobot = `${etatRobot}|${e.blocage ? e.blocage.obstacle : ''}`;

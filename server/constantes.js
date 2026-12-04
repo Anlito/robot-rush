@@ -34,6 +34,12 @@ const REGLAGES_DEFAUT = {
   // Fin d'un blocage : 'duree' (au bout de dureeBlocage, ou plus tôt en prenant la solution)
   // ou 'solution' (seulement en prenant la solution : pas de fin automatique).
   finBlocage: 'duree',
+  // Série : toutes les « serie » bonnes réponses d'affilée d'un élève, son équipe gagne 1 case tout de suite (0 = désactivé).
+  serie: 3,
+  // Cases spéciales sur la piste (turbo, bouclier, coffre), les mêmes pour toutes les équipes.
+  casesSpeciales: true,
+  // Rattrapage : une équipe loin derrière la tête gagne 1 case de plus à chaque « Avancer » (aspiration).
+  rattrapage: true,
 };
 
 // Bornes des réglages numériques : [min, max].
@@ -48,6 +54,7 @@ const BORNES_REGLAGES = {
   tempsQuestion: [5, 300],
   tempsQuestionLong: [5, 300],
   delaiAction: [3, 30],
+  serie: [0, 10],
 };
 
 // Paires obstacle / solution. « un », « le » et « sa » servent à écrire les messages du fil d'actions.
@@ -131,6 +138,14 @@ const LIBELLES_REGLAGES = {
   tempsQuestion: 'Temps par question',
   tempsQuestionLong: 'Temps blocs / à compléter',
   delaiAction: 'Délai pour choisir l\'action',
+  serie: 'Série pour un boost',
+};
+
+// Cases spéciales : effet quand une équipe passe dessus.
+const CASES_SPECIALES = {
+  turbo: { nom: 'turbo', gain: 2 },
+  bouclier: { nom: 'bouclier', duree: 10 },
+  coffre: { nom: 'coffre' },
 };
 
 // Types dont la durée par défaut est « tempsQuestionLong ».
@@ -140,5 +155,5 @@ const PAIRES_DEFAUT = PAIRES_FARCES;
 
 module.exports = {
   AMBIANCES, PAIRES_NOEL, PAIRES_HALLOWEEN, PAIRES_PAQUES, PAIRES_ETE,
-  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, PAIRES_FARCES, PAIRES_CHANTIER, TYPES_LONGS, MOTS_SIGNALES,
+  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, PAIRES_FARCES, PAIRES_CHANTIER, TYPES_LONGS, CASES_SPECIALES, MOTS_SIGNALES,
 };

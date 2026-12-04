@@ -292,3 +292,27 @@ body:not([data-ambiance]) .rail::after, body[data-ambiance="classique"] .rail::a
 
 /* Titres de l'accueil et du podium lisibles sur le décor */
 .lobby-tete, .fin-titres { background: rgba(255, 255, 255, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: 3px solid var(--encre); border-radius: 22px; padding: 14px 24px; }
+
+/* ---------- Cases spéciales, aspiration ---------- */
+.cases-speciales { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.case-speciale {
+  position: absolute; top: 50%; transform: translateY(-50%); display: flex; justify-content: center;
+}
+.case-speciale .picto {
+  display: inline-flex; align-items: center; justify-content: center; aspect-ratio: 1; flex: none;
+  background: rgba(255,255,255,.92); border: 2.5px solid var(--encre); border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(22,22,29,.35); animation: case-pulse 1.6s ease-in-out infinite;
+}
+.case-turbo .picto { background: #FFE27A; }
+.case-bouclier .picto { background: #CFE3FF; }
+.case-coffre .picto { background: #FFD3B0; }
+.case-speciale.prise .picto { opacity: .28; animation: none; filter: grayscale(.8); box-shadow: none; }
+@keyframes case-pulse { 50% { transform: scale(1.08); } }
+.picto { display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex: none; }
+.coureur .vent {
+  position: absolute; right: 100%; top: 30%; font-size: 40px; opacity: 0; transform: translateX(10px);
+  transition: opacity .3s, transform .3s; pointer-events: none;
+}
+.coureur.aspiration .vent { opacity: 1; transform: none; animation: vent 0.9s ease-in-out infinite; }
+@keyframes vent { 50% { transform: translateX(-6px); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .case-speciale .picto, .coureur.aspiration .vent { animation: none; } }

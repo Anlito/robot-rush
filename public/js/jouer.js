@@ -109,6 +109,11 @@
         <div class="lignes"><span class="l1">Bloquée par ${esc(enMaj(p.obstacle))}</span><span class="l2">Prends ${esc(enMaj(p.solution))} !</span></div>
         ${e.blocage.restantMs === null ? '<span class="sans-fin">Seule la solution débloque</span>' : decompte(e.blocage.restantMs, { suffixe: ' s', classe: 'compte' })}</div></div>`;
     }
+    if (a && a.type === 'case') {
+      const picto = { turbo: '🚀', bouclier: '🛡️', coffre: '🎁' }[a.case] || '★';
+      return `<div class="etat etat-case"><span class="ico picto-case">${a.case === 'coffre' && a.solution ? icone(a.solution, 32) : picto}</span>
+        <div class="lignes"><span class="grand">${{ turbo: 'Turbo !', bouclier: 'Bouclier !', coffre: 'Coffre !' }[a.case] || 'Case spéciale'}</span><span class="petit">${esc(a.texte)}</span></div></div>`;
+    }
     if (a && a.type === 'info') {
       return `<div class="etat"><div class="lignes"><span class="petit">${esc(a.texte)}</span></div></div>`;
     }
@@ -238,6 +243,7 @@
     const long = ['blocs', 'completer'].includes(q.type);
     return `<div class="entete-q"><span class="puce-type">${q.version === 'blocs' ? 'Blocs à compléter' : TYPES[q.type] || q.type}</span>
       ${q.bonus ? `<span class="puce-bonus">★ Question bonus : +${pluriel(q.bonus, 'case')}</span>` : ''}
+      ${moi.serie >= 2 ? `<span class="puce-serie" title="Bonnes réponses d'affilée">🔥 ${moi.serie}</span>` : ''}
       <span class="numero-q">Question ${q.numero}${long ? ` · ${Math.round(q.dureeMs / 1000)} s` : ''}</span>
       <div class="barre-temps"><div id="barre-q" style="transform:scaleX(${q.restantMs / q.dureeMs})"></div></div>
       <b class="secondes" data-fin="${RR.fin(q.restantMs)}" data-suffixe=" s" data-barre="${q.dureeMs}" data-cible="barre-q">${Math.ceil(q.restantMs / 1000)} s</b></div>`;
@@ -274,6 +280,18 @@
     };
   }
 
+  // Série de bonnes réponses : boost gagné, perdu, ou combien il en manque.
+  function ligneSerie() {
+    const r = moi.retour || {};
+    const n = etat.reglages.serie;
+    if (!r.serie || !n) return '';
+    if (r.boost === true) return `<span class="sous serie-gagnee">🔥 ${r.serie} bonnes réponses d'affilée : boost +1 case !</span>`;
+    if (r.boost === false) return `<span class="sous">🔥 Série de ${r.serie}, mais boost perdu : ton équipe est bloquée.</span>`;
+    if (r.serie < 2) return '';
+    const reste = n - (r.serie % n);
+    return `<span class="sous">🔥 ${r.serie} d'affilée · encore ${reste} pour un boost</span>`;
+  }
+
   function zoneAction() {
     const e = monEquipe();
     const [p1, p2] = etat.paires;
@@ -281,12 +299,13 @@
       <div class="textes"><span class="grand-titre">Bonne réponse !</span>
         ${moi.retour && moi.retour.bonus ? `<span class="sous bonus-gagne">★ Bonus : ton robot a déjà avancé de ${pluriel(moi.retour.bonus, 'case')} !</span>` : ''}
         ${moi.retour && moi.retour.bonusPerdu ? '<span class="sous">Bonus perdu : ton équipe est bloquée.</span>' : ''}
+        ${ligneSerie()}
         ${moi.retour && moi.retour.explication ? `<span class="sous">${esc(moi.retour.explication)}</span>` : ''}</div>
       ${minuteur(moi.restantMs, 'puis « Avancer »')}</div>
       <div class="cartes-action">
         <button class="carte-action carte-avancer" data-action="avancer">
           <svg width="88" height="88" viewBox="0 0 40 40"><path d="M6 20H32M22 9L33 20L22 31" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="titre-carte">Avancer</span><span class="desc">Le robot avance de ${pluriel(etat.reglages.gainAvancer, 'case')}.</span><span class="touche" data-touche="1"></span></button>
+          <span class="titre-carte">Avancer</span><span class="desc">Le robot avance de ${pluriel(etat.reglages.gainAvancer + (e.aspiration ? 1 : 0), 'case')}${e.aspiration ? ' (💨 aspiration)' : ''}.</span><span class="touche" data-touche="1"></span></button>
         <button class="carte-action carte-solution" data-action="solution">
           <div class="icones">${icone(p1.solution.id, 64)}${icone(p2.solution.id, 64)}</div>
           <span class="titre-carte">Solution</span><span class="desc">Ajoute une parade au stock de l'équipe.</span><span class="touche" data-touche="2"></span></button>

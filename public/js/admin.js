@@ -16,6 +16,7 @@
     ['tempsQuestion', 'Temps / question', 's'],
     ['tempsQuestionLong', 'Temps blocs, à compléter', 's'],
     ['delaiAction', 'Délai choix d\'action', 's'],
+    ['serie', 'Série pour un boost (0 = sans)', 'bonnes rép.'],
   ];
   const LIBELLES_ETAT = { lobby: 'Salle d\'attente', en_cours: 'Course en cours', pause: 'Course en pause', terminee: 'Course terminée' };
 
@@ -235,6 +236,9 @@
     el('#liste-classes').innerHTML = h.classes.map((c) => `<option value="${esc(c)}"></option>`).join('');
   });
   el('#afficherQr').addEventListener('change', (ev) => Admin.envoyer('affichage', { afficherQr: ev.target.checked }));
+  for (const id of ['casesSpeciales', 'rattrapage']) {
+    el(`#${id}`).addEventListener('change', (ev) => configurer({ reglages: { [id]: ev.target.checked } }));
+  }
   el('#solutionGarantie').addEventListener('change', (ev) => configurer({ reglages: { solutionGarantie: ev.target.checked } }));
   document.querySelectorAll('[name="finBlocage"]').forEach((r) => r.addEventListener('change', (ev) => configurer({ reglages: { finBlocage: ev.target.value } })));
 
@@ -250,6 +254,10 @@
     }
     el('#solutionGarantie').checked = etat.reglagesComplets.solutionGarantie;
     el('#solutionGarantie').disabled = !lobby;
+    for (const id of ['casesSpeciales', 'rattrapage']) {
+      el(`#${id}`).checked = etat.reglagesComplets[id] !== false;
+      el(`#${id}`).disabled = !lobby;
+    }
     document.querySelectorAll('[name="finBlocage"]').forEach((r) => {
       r.checked = r.value === etat.reglagesComplets.finBlocage;
       r.disabled = !lobby;

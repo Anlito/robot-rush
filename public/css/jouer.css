@@ -331,3 +331,9 @@ body[data-ambiance="noel"] #ecran-connexion { background: linear-gradient(rgba(2
 body[data-ambiance="halloween"] #ecran-connexion { background: linear-gradient(rgba(76, 29, 149, .65), rgba(234, 88, 12, .45)), url('/assets/visuels/halloween/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #4C1D95; }
 body[data-ambiance="paques"] #ecran-connexion { background: linear-gradient(rgba(219, 39, 119, .45), rgba(101, 163, 13, .4)), url('/assets/visuels/paques/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #DB2777; }
 body[data-ambiance="ete"] #ecran-connexion { background: linear-gradient(rgba(2, 132, 199, .5), rgba(250, 204, 21, .4)), url('/assets/visuels/ete/fond.webp') center / cover no-repeat, url('/assets/visuels/fond-piste.webp') center / cover no-repeat #0284C7; }
+
+/* Séries et cases spéciales */
+.puce-serie { background: #FFE0CC; color: var(--encre); font-weight: 800; font-size: 15px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; border: 2px solid var(--encre); }
+.serie-gagnee { font-weight: 800; color: var(--encre); background: #FFE0CC; padding: 2px 8px; border-radius: 6px; align-self: flex-start; }
+.etat-case { background: #FFF6D6; }
+.picto-case { font-size: 30px; line-height: 1; }
