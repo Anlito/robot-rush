@@ -256,11 +256,152 @@ const relier = {
   },
 };
 
-const TYPES = { qcm, ordre, calcul, blocs: blocsType, completer, relier };
+// ---------- 7. Vrai ou faux ----------
+const vraiOuFaux = (v) => (v === true || v === 'vrai' ? true : v === false || v === 'faux' ? false : null);
+const vraifaux = {
+  preparer() { return { vue: {}, prive: {} }; },
+  valider(q, reponse) {
+    const r = vraiOuFaux(reponse);
+    return r !== null && r === q.donnees.reponse;
+  },
+  textes(q, reponse) {
+    const r = vraiOuFaux(reponse);
+    return { donnee: r === null ? null : r ? 'Vrai' : 'Faux', bonne: q.donnees.reponse ? 'Vrai' : 'Faux' };
+  },
+  verifier(q) {
+    return typeof (q.donnees || {}).reponse === 'boolean' ? null : 'choisir Vrai ou Faux';
+  },
+};
+
+// ---------- 8. Réponse courte : un mot ou une expression, plusieurs écritures acceptées ----------
+// Comparaison sans majuscules, sans accents, sans ponctuation au bout ni espaces en trop.
+function normaliser(t) {
+  return nettoyer(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[’']/g, "'").replace(/[\s.!?;:]+$/g, '').replace(/^(le |la |les |l'|un |une |des )/, '');
+}
+const courte = {
+  preparer() { return { vue: {}, prive: {} }; },
+  valider(q, reponse) {
+    const r = normaliser(reponse);
+    return Boolean(r) && q.donnees.reponses.some((x) => normaliser(x) === r);
+  },
+  textes(q, reponse) {
+    const r = nettoyer(reponse);
+    return { donnee: r || null, bonne: q.donnees.reponses.filter(Boolean).slice(0, 3).join(' ou ') };
+  },
+  verifier(q) {
+    const r = (q.donnees || {}).reponses;
+    if (!Array.isArray(r) || !r.some((x) => normaliser(x))) return 'au moins une réponse acceptée';
+    return null;
+  },
+};
+
+// ---------- 9. Estimation : un nombre, juste à une marge près ----------
+// Avec min et max, l'élève répond avec un curseur ; sinon il tape le nombre.
+const nombreOuNull = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+const estimation = {
+  preparer(q) {
+    const d = q.donnees;
+    const curseur = nombreOuNull(d.min) !== null && nombreOuNull(d.max) !== null;
+    return { vue: { unite: d.unite || null, min: curseur ? Number(d.min) : null, max: curseur ? Number(d.max) : null,
+      pas: curseur ? (nombreOuNull(d.pas) || 1) : null }, prive: {} };
+  },
+  valider(q, reponse) {
+    const n = lireNombre(reponse);
+    return n !== null && Math.abs(n - Number(q.donnees.reponse)) <= Number(q.donnees.tolerance) + 1e-9;
+  },
+  textes(q, reponse) {
+    const u = q.donnees.unite ? ` ${q.donnees.unite}` : '';
+    const ecrire = (n) => String(n).replace('.', ',');
+    const n = lireNombre(reponse);
+    return { donnee: n === null ? null : `${ecrire(n)}${u}`,
+      bonne: `${ecrire(q.donnees.reponse)}${u}${Number(q.donnees.tolerance) ? ` (à ${ecrire(q.donnees.tolerance)} près)` : ''}` };
+  },
+  verifier(q) {
+    const d = q.donnees || {};
+    const r = nombreOuNull(d.reponse);
+    if (r === null) return 'réponse numérique manquante';
+    const tol = nombreOuNull(d.tolerance);
+    if (tol === null || tol < 0) return 'marge acceptée manquante (0 pour une réponse exacte)';
+    const min = nombreOuNull(d.min);
+    const max = nombreOuNull(d.max);
+    if ((min === null) !== (max === null)) return 'curseur : indiquer le minimum et le maximum, ou aucun des deux';
+    if (min !== null && (min >= max || r < min || r > max)) return 'curseur : la réponse doit être entre le minimum et le maximum';
+    if (min !== null && (max - min) / (nombreOuNull(d.pas) || 1) > 2000) return 'curseur : trop de positions (augmenter le pas)';
+    return null;
+  },
+};
+
+// ---------- 10. Tri : ranger chaque élément dans sa catégorie ----------
+// L'élève renvoie, pour chaque élément affiché (ordre mélangé), l'index de la catégorie choisie.
+const tri = {
+  preparer(q, rng) {
+    const ordreAffiche = melanger(q.donnees.elements.map((_, i) => i), rng);
+    return { vue: { categories: q.donnees.categories, elements: ordreAffiche.map((i) => q.donnees.elements[i].texte) },
+      prive: { ordre: ordreAffiche } };
+  },
+  lire(q, reponse, prive) {
+    const n = q.donnees.categories.length;
+    if (!Array.isArray(reponse) || reponse.length !== prive.ordre.length) return null;
+    const lus = reponse.map(Number);
+    return lus.every((c) => Number.isInteger(c) && c >= 0 && c < n) ? lus : null;
+  },
+  valider(q, reponse, prive) {
+    const lus = tri.lire(q, reponse, prive);
+    return Boolean(lus) && lus.every((c, i) => q.donnees.elements[prive.ordre[i]].categorie === c);
+  },
+  textes(q, reponse, prive) {
+    const { categories, elements } = q.donnees;
+    const lus = tri.lire(q, reponse, prive);
+    const ecrire = (cat) => categories.map((c, k) => `${c} : ${elements.filter((_, i) => cat(i) === k).map((e) => e.texte).join(', ') || '—'}`).join(' · ');
+    const choisie = (i) => (lus ? lus[prive.ordre.indexOf(i)] : -1);
+    return { donnee: lus ? ecrire(choisie) : null, bonne: ecrire((i) => elements[i].categorie) };
+  },
+  verifier(q) {
+    const d = q.donnees || {};
+    const c = d.categories;
+    if (!Array.isArray(c) || c.length < 2 || c.length > 4) return 'il faut 2 à 4 catégories';
+    if (c.some((x) => !nettoyer(x))) return 'une catégorie est vide';
+    const e = d.elements;
+    if (!Array.isArray(e) || e.length < 2) return 'il faut au moins 2 éléments à trier';
+    if (e.some((x) => !nettoyer(x.texte))) return 'un élément est vide';
+    if (e.some((x) => !Number.isInteger(x.categorie) || x.categorie < 0 || x.categorie >= c.length)) return 'un élément n\'a pas de catégorie';
+    return null;
+  },
+};
+
+// ---------- 11. Image à cliquer : toucher la bonne zone de l'image ----------
+// Zones en pourcentages de l'image : { x, y, l, h } (coin haut gauche, largeur, hauteur).
+// L'élève renvoie { x, y } en pourcentages.
+const dansZone = (p, z) => p.x >= z.x && p.x <= z.x + z.l && p.y >= z.y && p.y <= z.y + z.h;
+const lirePoint = (r) => {
+  const x = Number(r && r.x);
+  const y = Number(r && r.y);
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 100 && y >= 0 && y <= 100 ? { x, y } : null;
+};
+const zone = {
+  preparer() { return { vue: {}, prive: {} }; },
+  valider(q, reponse) {
+    const p = lirePoint(reponse);
+    return Boolean(p) && q.donnees.zones.some((z) => dansZone(p, z));
+  },
+  textes(q, reponse) {
+    return { donnee: lirePoint(reponse) ? 'à côté de la zone' : null, bonne: q.donnees.libelle || 'la zone attendue de l\'image' };
+  },
+  verifier(q) {
+    if (!q.image) return 'ajouter l\'image sur laquelle l\'élève doit cliquer';
+    const z = (q.donnees || {}).zones;
+    if (!Array.isArray(z) || !z.length) return 'tracer au moins une zone sur l\'image';
+    if (z.some((x) => !(x.l > 0 && x.h > 0))) return 'une zone est vide';
+    return null;
+  },
+};
+
+const TYPES = { qcm, ordre, calcul, blocs: blocsType, completer, relier, vraifaux, courte, estimation, tri, zone };
 
 function typeJouable(q) {
   const t = TYPES[q.type];
   return Boolean(t) && !t.verifier(q);
 }
 
-module.exports = { TYPES, typeJouable, melanger, lireNombre };
+module.exports = { TYPES, typeJouable, melanger, lireNombre, normaliser };

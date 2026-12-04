@@ -275,6 +275,92 @@
           { "gauche": "`état du bouton`", "droite": "lit le capteur" }
         ]
       }
+    },
+    {
+      "id": "ex-16",
+      "type": "vraifaux",
+      "niveau": "5e",
+      "titre": "LED : capteur ou actionneur ?",
+      "enonce": "Vrai ou faux : la LED est un capteur.",
+      "image": null,
+      "duree_s": null,
+      "explication": "La LED agit sur son environnement (elle éclaire) : c'est un actionneur.",
+      "donnees": {
+        "reponse": false
+      }
+    },
+    {
+      "id": "ex-17",
+      "type": "courte",
+      "niveau": "5e",
+      "titre": "Nom du servomoteur",
+      "enonce": "Quel composant fait tourner la trappe du distributeur à un angle précis ?",
+      "image": null,
+      "duree_s": null,
+      "explication": "Le servomoteur se place à l'angle demandé (de 0 à 180°).",
+      "donnees": {
+        "reponses": [
+          "servomoteur",
+          "servo-moteur",
+          "servo"
+        ]
+      }
+    },
+    {
+      "id": "ex-18",
+      "type": "estimation",
+      "niveau": "4e",
+      "titre": "Portion de céréales",
+      "enonce": "Estime la masse d'une portion de céréales pour un petit-déjeuner.",
+      "image": null,
+      "duree_s": null,
+      "explication": "Une portion conseillée pèse environ 30 g.",
+      "donnees": {
+        "reponse": 30,
+        "tolerance": 10,
+        "min": 0,
+        "max": 200,
+        "pas": 5,
+        "unite": "g"
+      }
+    },
+    {
+      "id": "ex-19",
+      "type": "tri",
+      "niveau": "5e",
+      "titre": "Capteurs et actionneurs du distributeur",
+      "enonce": "Range chaque composant dans la bonne famille.",
+      "image": null,
+      "duree_s": 45,
+      "explication": "Un capteur prend une information, un actionneur agit.",
+      "donnees": {
+        "categories": [
+          "Capteur",
+          "Actionneur"
+        ],
+        "elements": [
+          {
+            "texte": "bouton poussoir",
+            "categorie": 0
+          },
+          {
+            "texte": "LED",
+            "categorie": 1
+          },
+          {
+            "texte": "servomoteur",
+            "categorie": 1
+          },
+          {
+            "texte": "capteur de distance",
+            "categorie": 0
+          },
+          {
+            "texte": "buzzer",
+            "categorie": 1
+          }
+        ]
+      }
     }
   ],
   "parcours": [
@@ -282,7 +368,7 @@
       "id": "p-exemple",
       "nom": "Exemple : tous les types",
       "ordre_aleatoire": true,
-      "questions": ["ex-01", "ex-02", "ex-03", "ex-04", "ex-05", "ex-06", "ex-07", "ex-08", "ex-09", "ex-10", "ex-11", "ex-12", "ex-13", "ex-14", "ex-15"],
+      "questions": ["ex-01", "ex-02", "ex-03", "ex-04", "ex-05", "ex-06", "ex-07", "ex-08", "ex-09", "ex-10", "ex-11", "ex-12", "ex-13", "ex-14", "ex-15", "ex-16", "ex-17", "ex-18", "ex-19"],
       "reglages": { "dureePartie": 12, "longueur": 30 }
     }
   ]

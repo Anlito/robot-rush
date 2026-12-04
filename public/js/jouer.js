@@ -5,7 +5,8 @@
   const { robot, pastille, pion, coche, majuscule, icone, esc, el, decompte } = RR;
   const CLE_JETON = 'robotrush.jeton';
   const ALPHABET = /[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/;
-  const TYPES = { qcm: 'QCM', ordre: 'Remise en ordre', calcul: 'Calcul', blocs: 'Blocs à assembler', completer: 'Programme à compléter', relier: 'Relier les paires' };
+  const TYPES = { qcm: 'QCM', ordre: 'Remise en ordre', calcul: 'Calcul', blocs: 'Blocs à assembler', completer: 'Programme à compléter', relier: 'Relier les paires',
+    vraifaux: 'Vrai ou faux', courte: 'Réponse courte', estimation: 'Estimation', tri: 'Tri', zone: 'Image à cliquer' };
   const DUREE_FLASH = 600;
   const DUREE_MESSAGE = 4000;
 
@@ -266,7 +267,7 @@
     });
     const corps = composant ? composant.html : '<p>Type de question inconnu : préviens le professeur.</p>';
     return `${enteteQuestion(q)}<h2 class="enonce">${RR.questions.enonce(q.enonce)}</h2>
-      ${q.image ? `<img class="image-q" src="${esc(q.image)}" alt="">` : ''}
+      ${q.image && q.type !== 'zone' ? `<img class="image-q" src="${esc(q.image)}" alt="">` : ''}
       <div class="corps-q corps-${esc(q.type)}">${corps}</div><div class="message-zone" id="message-zone" role="alert"></div>`;
   }
 

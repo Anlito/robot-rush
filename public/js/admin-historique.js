@@ -6,7 +6,8 @@
 
 (() => {
   const { esc, el } = RR;
-  const TYPES = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter', relier: 'Relier' };
+  const TYPES = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter', relier: 'Relier',
+    vraifaux: 'Vrai/faux', courte: 'Réponse courte', estimation: 'Estimation', tri: 'Tri', zone: 'Image à cliquer' };
   const RAISONS = { temps: 'temps écoulé', arrivee: 'arrivée d\'une équipe', arret: 'arrêtée par le professeur' };
   const SEUILS = [[80, 'acquis', 'Acquis'], [50, 'en-cours', 'En cours'], [0, 'a-revoir', 'À revoir']];
 

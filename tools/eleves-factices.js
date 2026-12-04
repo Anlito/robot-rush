@@ -22,7 +22,7 @@ const banque = new Map(JSON.parse(fs.readFileSync(fichier, 'utf8')).map((q) => [
 const hasard = (t) => t[Math.floor(Math.random() * t.length)];
 const delai = (min, max) => min + Math.random() * (max - min);
 
-// Réponse d'un élève factice, juste ou fausse, pour chacun des 5 types de questions.
+// Réponse d'un élève factice, juste ou fausse, pour chaque type de question.
 function repondre(vue, q, juste) {
   switch (vue.type) {
     case 'qcm':
@@ -54,6 +54,26 @@ function repondre(vue, q, juste) {
       return q.donnees.trous.map((t) => (juste ? t.bonne : hasard(t.distracteurs || ['?'])));
     case 'blocs':
       return blocs.versBlockly(juste ? q.donnees.sequences[0] : [{ bloc: 'led_etat', etat: 1 }]);
+    case 'vraifaux':
+      return juste ? q.donnees.reponse : !q.donnees.reponse;
+    case 'courte':
+      return juste ? q.donnees.reponses[0] : 'je ne sais pas';
+    case 'estimation':
+      return String(juste ? q.donnees.reponse : Number(q.donnees.reponse) + Number(q.donnees.tolerance) + 50);
+    case 'tri': {
+      // La vue donne les éléments mélangés : on retrouve la catégorie de chacun par son texte.
+      const pris = new Set();
+      return vue.elements.map((texte) => {
+        const k = q.donnees.elements.findIndex((e, i) => e.texte === texte && !pris.has(i));
+        pris.add(k);
+        const bonne = q.donnees.elements[k].categorie;
+        return juste ? bonne : (bonne + 1) % vue.categories.length;
+      });
+    }
+    case 'zone': {
+      const z = q.donnees.zones[0];
+      return juste ? { x: z.x + z.l / 2, y: z.y + z.h / 2 } : { x: z.x + z.l / 2 > 50 ? 2 : 98, y: 2 };
+    }
     default:
       return null;
   }

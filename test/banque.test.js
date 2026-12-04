@@ -209,7 +209,8 @@ test('le fichier exemple (outils-salle/exemple-questions-robot-rush.json) couvre
   assert.deepEqual(r.ignorees, []);
   assert.equal(r.incompletes, 0);
   for (const q of b.questions) assert.equal(probleme(q), null, q.titre);
-  for (const type of Object.keys(TYPES)) assert.ok(b.questions.some((q) => q.type === type), `type ${type} absent du fichier exemple`);
+  // « zone » (image à cliquer) a besoin d'une image envoyée depuis l'espace professeur : pas dans le fichier.
+  for (const type of Object.keys(TYPES).filter((x) => x !== 'zone')) assert.ok(b.questions.some((q) => q.type === type), `type ${type} absent du fichier exemple`);
   assert.ok(b.questions.some((q) => q.donnees.version === 'blocs'), 'blocs à compléter');
   assert.ok(b.questions.some((q) => q.bonus > 0), 'question bonus');
 });
