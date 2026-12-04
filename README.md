@@ -82,6 +82,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Tout reste récupérable dans l'historique Git (commit précédant cette version).
 - Vérifications : `npm test`, démarrage du serveur, espace professeur et projecteur.
 
+### Brief pour faire créer un parcours par une IA — 4 décembre 2026
+
+- `outils-salle/MODELE-QUESTIONS-IA.md` : ajout des règles de qualité à suivre par l'IA, d'un exemple de demande pour un parcours complet, et de l'option `ordre_aleatoire`.
+- L'exemple complet du document montre maintenant tous les types que l'IA peut créer (vrai/faux, réponse courte, estimation, tri en plus) et un parcours qui les contient tous.
+- Test : l'exemple complet doit couvrir tous les types (sauf l'image à cliquer) et son parcours doit s'importer.
+- Vérifications : `npm test`.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
