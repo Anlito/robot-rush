@@ -11,9 +11,6 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY server ./server
 COPY public ./public
 COPY seed ./seed
-# Banque de départ facultative (voir DEPLOIEMENT.md) : copiée seulement si elle existe
-# (package.json, toujours présent, évite l'erreur quand banque.json est absent).
-COPY package.json banque.jso[n] ./
 
 EXPOSE 3000
 # Contrôle de santé (utilisé par Coolify, hôte 127.0.0.1).

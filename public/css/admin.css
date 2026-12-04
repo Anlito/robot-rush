@@ -82,7 +82,6 @@ input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-v
 .adresse-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .adresse-courte { font-size: 34px; line-height: 1.15; word-break: break-all; }
 .adresse-complete, .adresse-autres { font-size: 14px; color: var(--encre-2); }
-.alerte-reseau { color: var(--danger); font-weight: 700; }
 .aide-connexion summary { cursor: pointer; font-weight: 700; color: #1D4ED8; }
 .aide-connexion ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
 

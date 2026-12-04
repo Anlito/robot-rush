@@ -29,26 +29,10 @@ réglages de l'application. Le temps réel (Socket.IO) passe par le proxy de Coo
 Après chaque fusion dans `main` : bouton **Redeploy** de l'application dans Coolify.
 Un redéploiement interrompt la partie en cours : ne pas mettre à jour pendant un cours.
 
-## Publier ses questions (banque de référence)
+## Sauvegarder ses questions
 
-L'ordinateur du professeur est la référence : on y crée les questions, puis bouton **Publier mes questions**
-(onglets Questions et Parcours). Le fichier `banque.json` est alors écrit dans le dépôt GitHub, et :
-
-- un **autre ordinateur** la récupère avec **Publier mes questions → Récupérer…** (ou automatiquement à la première
-  installation : une banque neuve part toujours de `banque.json`).
-
-La première fois, il faut relier l'ordinateur à GitHub avec un **jeton** (la fenêtre explique les étapes) :
-github.com → *Settings* → *Personal access tokens* → *Fine-grained tokens*, accès au seul dépôt du jeu, permission
-**Contents : Read and write**. Le jeton reste dans le dossier des données de cet ordinateur (`data/github.json`),
-jamais dans le dépôt ni dans le navigateur.
-
-Sécurités :
-- une installation dont les questions ont été modifiées depuis la dernière synchronisation n'est **jamais** remplacée
-  automatiquement : un bandeau propose de récupérer la nouvelle banque ;
-- publier par-dessus une banque publiée depuis un autre ordinateur demande confirmation ;
-- avant chaque remplacement, la banque est copiée dans `sauvegardes/` (`questions-avant-recuperation-….json`).
-
-Autre dépôt que `Anlito/robot-rush` : `"depotGithub": "compte/depot"` dans `config-serveur.json`, ou la variable `DEPOT_GITHUB`.
+Les questions, parcours et réglages sont dans le volume `/data` du serveur, avec une copie de sécurité par jour
+dans `/data/sauvegardes` (30 jours). Pour une copie chez soi : espace professeur → **Exporter JSON**.
 
 ## Avant le premier cours
 

@@ -23,7 +23,6 @@ const { Server } = require('socket.io');
 const QRCode = require('qrcode');
 const { Partie, ErreurJeu } = require('./jeu');
 const { Banque, ErreurBanque, NIVEAUX, nettoyerQuestion, versionJouable, probleme } = require('./banque');
-const { creerReference, ErreurReference, empreinte } = require('./reference');
 const { creerHistorique, nettoyerClasse, nettoyerTitre } = require('./historique');
 const { TYPES } = require('./types');
 const blocs = require('./blocs');
@@ -60,15 +59,6 @@ if (!config.themeFarces) {
   config.themeFarces = true;
   stockage.sauver('config', config);
 }
-
-// Banque de référence (banque.json publié sur GitHub) : chargée au premier lancement, puis à chaque nouvelle
-// publication arrivée avec la mise à jour du jeu, sauf si les questions d'ici ont été modifiées entre-temps.
-// Empreinte de la banque de test d'origine (seed/) : une banque restée telle quelle peut être remplacée sans risque.
-const banqueDeTest = new Banque({ questions: stockage.contenuDeTest('questions'), parcours: stockage.contenuDeTest('parcours'), sauver: () => {} });
-const reference = creerReference({ banque, stockage, depot: CONFIG_SERVEUR.depotGithub, publication: !CONFIG_SERVEUR.hebergement,
-  empreinteDeTest: empreinte({ questions: banqueDeTest.questions, parcours: banqueDeTest.parcours }) });
-const messageReference = reference.auDemarrage();
-if (messageReference) console.log(`  ${messageReference}`);
 
 // En ligne, sans volume permanent, data/ est effacé à chaque redémarrage (volume oublié dans Coolify, par exemple).
 const STOCKAGE_EPHEMERE = Boolean(CONFIG_SERVEUR.hebergement) && !process.env.DATA_DIR && !reseau.hebergement().volume;
@@ -110,8 +100,6 @@ function calculerAdresse() {
     // Version courte à recopier : l'adresse sans « http:// » (la racine mène à /jouer).
     courte: base.replace(/^https?:\/\//, ''),
     autres: CONFIG_SERVEUR.adressePublique ? [] : locales.slice(1).map((a) => `${a.ip}${suffixePort}`),
-    // Aucune carte réseau utilisable : les élèves ne pourront pas se connecter.
-    sansReseau: !CONFIG_SERVEUR.adressePublique && (!locales.length || locales[0].ip.startsWith('169.254.')),
   };
 }
 function adresse() {
@@ -298,7 +286,7 @@ function gerer(socket, nom, fn) {
   socket.on(nom, (donnees, rappel) => {
     const repondre = typeof rappel === 'function' ? rappel : () => {};
     const echec = (e) => {
-      if (e instanceof ErreurJeu || e instanceof ErreurBanque || e instanceof images.ErreurImage || e instanceof ErreurReference) {
+      if (e instanceof ErreurJeu || e instanceof ErreurBanque || e instanceof images.ErreurImage) {
         repondre({ ok: false, erreur: e.message });
       } else { console.error(e); repondre({ ok: false, erreur: 'Erreur interne du serveur.' }); }
     };
@@ -354,7 +342,6 @@ function vueBanque() {
       l.map((p) => ({ obstacle: { ...p.obstacle, genre: genreDe(p.obstacle) }, solution: { ...p.solution, genre: genreDe(p.solution) } }))])),
     blocsDisponibles: blocs.BLOCS_DISPONIBLES,
     niveaux: NIVEAUX,
-    reference: reference.vue(),
   };
 }
 
@@ -485,16 +472,6 @@ io.on('connection', (socket) => {
     modif('importer', ({ donnees, mode }) => ({ rapport: banque.importer(donnees, { mode: mode === 'remplacer' ? 'remplacer' : 'ajouter' }) }));
     gerer(socket, 'exporter', ({ parcoursIds }) => ({ fichier: banque.exporter({ parcoursIds: Array.isArray(parcoursIds) ? parcoursIds : null }) }));
 
-    // Banque de référence sur GitHub : publier (ordinateur du professeur), récupérer (partout).
-    const apres = (promesse) => promesse.then((r) => { banqueModifiee(); return r; });
-    gerer(socket, 'reference:relier', ({ jeton }) => apres(reference.relier(jeton)));
-    gerer(socket, 'reference:delier', () => { const r = reference.delier(); banqueModifiee(); return r; });
-    gerer(socket, 'reference:publier', ({ forcer }) => apres(reference.publier({ forcer: forcer === true })));
-    gerer(socket, 'reference:recuperer', ({ confirmer }) => {
-      if (confirmer && ['en_cours', 'pause'].includes(partie.etat)) throw new ErreurBanque('Récupérez les questions avant ou après la course, pas pendant.');
-      return apres(reference.recuperer({ confirmer: confirmer === true }));
-    });
-
     gerer(socket, 'image:envoyer', ({ donnees }) => {
       const buffer = Buffer.isBuffer(donnees) ? donnees : donnees instanceof ArrayBuffer ? Buffer.from(donnees) : null;
       if (!buffer) throw new images.ErreurImage('Image illisible.');
@@ -587,21 +564,19 @@ reseau.ecouter(serveur, CONFIG_SERVEUR.port).then((p) => {
     return;
   }
   console.log(ligne);
-  console.log('  ROBOT RUSH est lancé. Laissez cette fenêtre ouverte pendant le cours.');
+  console.log('  ROBOT RUSH (développement) est lancé.');
   console.log(ligne);
   console.log(`  Adresse à donner aux élèves :  ${a.complete}`);
   console.log(`  (version courte : ${a.courte})`);
   for (const autre of a.autres) console.log(`  Autre réseau possible : ${autre}`);
-  if (a.sansReseau) console.log('  ATTENTION : aucun réseau détecté. Branchez le PC au réseau du collège.');
   console.log('');
   console.log(`  Projecteur  : http://localhost:${port}/course`);
   console.log(`  Professeur  : http://localhost:${port}/admin`);
   console.log(`  Diagnostic  : ${a.base}/test  (à ouvrir depuis un poste élève)`);
   if (p !== CONFIG_SERVEUR.port) console.log(`  Le port ${CONFIG_SERVEUR.port} était occupé : le jeu utilise le port ${p}.`);
   if (MOT_DE_PASSE === 'robot') {
-    console.log('  Mot de passe professeur : « robot » (par défaut, à changer dans config-serveur.json).');
+    console.log('  Mot de passe professeur : « robot » (par défaut ; variable ADMIN_PASSWORD).');
   }
   console.log(`  Données     : ${stockage.DOSSIER}`);
   console.log(ligne);
-  if (CONFIG_SERVEUR.ouvrirNavigateur) reseau.ouvrirNavigateur(`http://localhost:${port}/admin`);
 }).catch((e) => arreterAvecMessage(`Impossible de démarrer Robot Rush : ${e.message}`));

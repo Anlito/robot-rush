@@ -1,30 +1,15 @@
 'use strict';
 
 const os = require('node:os');
-const fs = require('node:fs');
-const path = require('node:path');
 
-// Configuration du serveur : variables d'environnement, sinon config-serveur.json à la racine du projet.
+// Configuration du serveur : variables d'environnement (réglées dans Coolify).
 function lireConfigServeur() {
-  const fichier = path.join(__dirname, '..', 'config-serveur.json');
-  let fichierConfig = {};
-  if (fs.existsSync(fichier)) {
-    try {
-      // Le Bloc-notes de Windows peut ajouter une marque invisible (BOM) en tête de fichier : on l'ignore.
-      fichierConfig = JSON.parse(fs.readFileSync(fichier, 'utf8').replace(/^\uFEFF/, ''));
-    } catch (e) {
-      console.error(`Le fichier config-serveur.json est mal écrit (${e.message}). Il est ignoré.`);
-    }
-  }
   const h = hebergement();
   return {
-    port: Number(process.env.PORT || fichierConfig.port) || 3000,
-    motDePasse: process.env.ADMIN_PASSWORD || fichierConfig.motDePasse || null,
-    adressePublique: (process.env.PUBLIC_URL || fichierConfig.adressePublique || h.adresse || '').replace(/\/$/, '') || null,
-    ouvrirNavigateur: process.env.OUVRIR_NAVIGATEUR === '1' || fichierConfig.ouvrirNavigateur === true,
+    port: Number(process.env.PORT) || 3000,
+    motDePasse: process.env.ADMIN_PASSWORD || null,
+    adressePublique: (process.env.PUBLIC_URL || h.adresse || '').replace(/\/$/, '') || null,
     hebergement: h.nom,
-    // Dépôt GitHub où la banque de référence (banque.json) est publiée.
-    depotGithub: process.env.DEPOT_GITHUB || fichierConfig.depotGithub || 'Anlito/robot-rush',
   };
 }
 
@@ -80,7 +65,7 @@ function ecouter(serveur, portSouhaite) {
         } else if (e.code === 'EADDRINUSE') {
           reject(new Error(`Les ports ${portSouhaite} à ${port} sont tous occupés. Fermez l'autre programme ou choisissez un autre port.`));
         } else if (e.code === 'EACCES') {
-          reject(new Error(`Windows refuse d'utiliser le port ${port}. Choisissez un port au-dessus de 1024 (par exemple 3000).`));
+          reject(new Error(`Port ${port} refusé : choisissez un port au-dessus de 1024 (variable PORT).`));
         } else {
           reject(e);
         }
@@ -92,10 +77,4 @@ function ecouter(serveur, portSouhaite) {
   });
 }
 
-function ouvrirNavigateur(url) {
-  const { exec } = require('node:child_process');
-  const commande = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
-  exec(commande, () => { /* sans navigateur : on ignore */ });
-}
-
-module.exports = { lireConfigServeur, hebergement, adressesLocales, ecouter, ouvrirNavigateur };
+module.exports = { lireConfigServeur, hebergement, adressesLocales, ecouter };
