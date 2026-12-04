@@ -3,7 +3,7 @@
 const { EventEmitter } = require('node:events');
 const crypto = require('node:crypto');
 const {
-  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, TYPES_LONGS, MOTS_SIGNALES,
+  ALPHABET_CODES, LONGUEUR_CODE, EQUIPES, REGLAGES_DEFAUT, BORNES_REGLAGES, LIBELLES_REGLAGES, PAIRES_DEFAUT, TYPES_LONGS, MOTS_SIGNALES, CASES_SPECIALES,
 } = require('./constantes');
 const { TYPES, typeJouable, melanger } = require('./types');
 
@@ -45,7 +45,19 @@ function nettoyerReglages(entree, base = REGLAGES_DEFAUT) {
   }
   if (entree && entree.solutionGarantie !== undefined) r.solutionGarantie = Boolean(entree.solutionGarantie);
   if (entree && ['duree', 'solution'].includes(entree.finBlocage)) r.finBlocage = entree.finBlocage;
+  if (entree && entree.casesSpeciales !== undefined) r.casesSpeciales = Boolean(entree.casesSpeciales);
+  if (entree && entree.rattrapage !== undefined) r.rattrapage = Boolean(entree.rattrapage);
   return r;
+}
+
+/**
+ * Cases spéciales de la piste : une tous les 6 cases environ (au plus 5), réparties régulièrement,
+ * types mélangés. Jamais sur la case de départ ni sur la ligne d'arrivée.
+ */
+function genererCases(longueur, rng) {
+  const n = Math.min(5, Math.floor(longueur / 6));
+  const types = melanger(['turbo', 'bouclier', 'coffre', 'turbo', 'coffre'], rng).slice(0, n);
+  return types.map((type, i) => ({ position: Math.round((longueur * (i + 1)) / (n + 1)), type }));
 }
 
 /**
@@ -76,6 +88,7 @@ class Partie extends EventEmitter {
     this.resultat = null;
     this.bilanQuestions = new Map(); // id de question → réussites et erreurs pendant la partie
     this.idFil = 0;
+    this.cases = []; // cases spéciales de la course en cours : [{ position, type }]
     // Couleurs choisies par le professeur (noms d'équipe, dans l'ordre) ; sinon les premières de la liste.
     this.choixCouleurs = couleursValides(couleurs) ? couleurs.slice() : null;
     this.configurer({ questions, parcours, reglages, paires, nbEquipes: this.choixCouleurs ? this.choixCouleurs.length : nbEquipes });
@@ -232,6 +245,7 @@ class Partie extends EventEmitter {
       file: [],            // questions restantes du tour en cours (identifiants)
       fautes: new Set(),   // questions ratées pendant ce tour : posées en premier au tour suivant
       numero: 0,
+      serie: 0,            // bonnes réponses d'affilée
       stats: { justes: 0, attaques: 0, solutions: 0 },
       signale: pseudoSignale(p),
     };
@@ -323,6 +337,7 @@ class Partie extends EventEmitter {
     this.t = 0;
     this.dernierTick = this.maintenant();
     this.bilanQuestions = new Map();
+    this.cases = this.reglages.casesSpeciales ? genererCases(this.reglages.longueur, this.rng) : [];
     for (const j of this.joueurs.values()) if (j.connecte) this.donnerQuestion(j);
     this.ajouterFil({ type: 'depart', texte: 'Départ de la course !' });
     this.emit('change');
@@ -353,6 +368,7 @@ class Partie extends EventEmitter {
   nouvellePartie({ garderEquipes = true } = {}) {
     this.etat = ETATS.LOBBY;
     this.t = 0;
+    this.cases = [];
     this.fil = [];
     this.resultat = null;
     if (!garderEquipes) {
@@ -367,7 +383,7 @@ class Partie extends EventEmitter {
       }));
       for (const j of this.joueurs.values()) {
         Object.assign(j, { phase: 'attente', question: null, tirage: null, retour: null, file: [],
-          fautes: new Set(), numero: 0, stats: { justes: 0, attaques: 0, solutions: 0 } });
+          fautes: new Set(), numero: 0, serie: 0, stats: { justes: 0, attaques: 0, solutions: 0 } });
         this.emit('joueur', j.jeton);
       }
     }
@@ -454,20 +470,27 @@ class Partie extends EventEmitter {
     j.stats.justes++;
     equipe.justes++;
     this.compter(q, j, 'justes');
-    j.retour = { correct: true, explication: q.explication || null };
+    j.serie++;
+    j.retour = { correct: true, explication: q.explication || null, serie: j.serie };
     // Question bonus : l'équipe avance tout de suite (sauf si elle est bloquée), puis choisit son action comme d'habitude.
     const bonus = Number(q.bonus) || 0;
     if (bonus > 0 && equipe.blocage) j.retour.bonusPerdu = bonus;
     else if (bonus > 0) {
       const avant = equipe.position;
-      equipe.position = Math.min(this.reglages.longueur, equipe.position + bonus);
-      j.retour.bonus = equipe.position - avant;
       this.ajouterFil({ type: 'bonus', equipe: equipe.id, pseudo: j.pseudo,
-        texte: `${equipe.nom} gagne ${j.retour.bonus} case${j.retour.bonus > 1 ? 's' : ''} bonus !` });
-      if (equipe.position >= this.reglages.longueur) {
-        this.ajouterFil({ type: 'arrivee', equipe: equipe.id, texte: `${equipe.nom} franchit la ligne d'arrivée !` });
-        this.terminer('arrivee');
-        return { correct: true };
+        texte: `${equipe.nom} gagne ${Math.min(bonus, this.reglages.longueur - avant)} case${bonus > 1 ? 's' : ''} bonus !` });
+      const fini = this.deplacer(equipe, bonus, j);
+      j.retour.bonus = equipe.position - avant;
+      if (fini) return { correct: true };
+    }
+    // Série : toutes les N bonnes réponses d'affilée, boost d'une case (perdu si l'équipe est bloquée).
+    const n = this.reglages.serie;
+    if (n > 0 && j.serie % n === 0) {
+      j.retour.boost = !equipe.blocage;
+      if (!equipe.blocage) {
+        this.ajouterFil({ type: 'serie', equipe: equipe.id, pseudo: j.pseudo,
+          texte: `${j.pseudo} enchaîne ${j.serie} bonnes réponses : boost pour ${equipe.nom} !` });
+        if (this.deplacer(equipe, 1, j)) return { correct: true };
       }
     }
     j.phase = 'action';
@@ -479,6 +502,7 @@ class Partie extends EventEmitter {
 
   repondreFaux(j, reponse) {
     const { q, prive } = j.question;
+    j.serie = 0;
     this.equipes[j.equipeId].fausses++;
     this.compter(q, j, reponse === null ? 'tempsEcoules' : 'fausses');
     j.fautes.add(q.id); // reposée en priorité au tour suivant
@@ -554,14 +578,71 @@ class Partie extends EventEmitter {
 
   avancer(j) {
     const e = this.equipes[j.equipeId];
-    e.position = Math.min(this.reglages.longueur, e.position + this.reglages.gainAvancer);
-    this.emit('change');
-    if (e.position >= this.reglages.longueur) {
-      this.ajouterFil({ type: 'arrivee', equipe: e.id, texte: `${e.nom} franchit la ligne d'arrivée !` });
-      this.terminer('arrivee');
-      return;
+    let gain = this.reglages.gainAvancer;
+    if (this.aspiration(e)) {
+      gain++;
+      this.ajouterFil({ type: 'aspiration', equipe: e.id, texte: `${e.nom} profite de l'aspiration : +1 case` });
     }
+    if (this.deplacer(e, gain, j)) return;
+    this.emit('change');
     this.donnerQuestion(j);
+  }
+
+  /** Rattrapage : l'équipe est loin derrière la tête (au moins un cinquième de la piste, 3 cases minimum). */
+  aspiration(e) {
+    if (!this.reglages.rattrapage) return false;
+    const tete = Math.max(...this.equipes.map((x) => x.position));
+    return tete - e.position >= Math.max(3, Math.round(this.reglages.longueur / 5));
+  }
+
+  /**
+   * Fait avancer une équipe de n cases et applique les cases spéciales franchies.
+   * Renvoie true si l'équipe a franchi la ligne d'arrivée (la course est alors terminée).
+   */
+  deplacer(e, n, j = null) {
+    let reste = n;
+    while (reste > 0) {
+      const avant = e.position;
+      e.position = Math.min(this.reglages.longueur, e.position + reste);
+      reste = 0;
+      for (const c of this.cases.filter((x) => x.position > avant && x.position <= e.position)) {
+        reste += this.caseSpeciale(e, c, j);
+      }
+      if (e.position >= this.reglages.longueur) {
+        this.ajouterFil({ type: 'arrivee', equipe: e.id, texte: `${e.nom} franchit la ligne d'arrivée !` });
+        this.terminer('arrivee');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Effet d'une case spéciale ; renvoie les cases de plus à parcourir (turbo). */
+  caseSpeciale(e, c, j) {
+    const pseudo = j ? j.pseudo : null;
+    if (c.type === 'turbo') {
+      const gain = CASES_SPECIALES.turbo.gain;
+      this.ajouterFil({ type: 'case', case: 'turbo', equipe: e.id, pseudo, texte: `${e.nom} passe sur un turbo : +${gain} cases !` });
+      this.emit('alerte', e.id, { type: 'case', case: 'turbo', texte: `Case turbo : +${gain} cases !` });
+      return gain;
+    }
+    if (c.type === 'bouclier') {
+      const duree = CASES_SPECIALES.bouclier.duree;
+      e.protegeJusqua = Math.max(e.protegeJusqua, this.t + duree * 1000);
+      this.ajouterFil({ type: 'case', case: 'bouclier', equipe: e.id, pseudo, texte: `${e.nom} ramasse un bouclier : protégée ${duree} s` });
+      this.emit('alerte', e.id, { type: 'case', case: 'bouclier', texte: `Case bouclier : aucune attaque pendant ${duree} s` });
+      return 0;
+    }
+    if (c.type === 'coffre') {
+      const dispo = this.solutionsDisponibles(e);
+      if (!dispo.length) return 0;
+      const sol = this.solution(dispo[Math.floor(this.rng() * dispo.length)]);
+      e.stock[sol.id]++;
+      this.ajouterFil({ type: 'case', case: 'coffre', equipe: e.id, solution: sol.id, pseudo,
+        texte: `${e.nom} ouvre un coffre : ${sol.un} en stock` });
+      this.emit('alerte', e.id, { type: 'case', case: 'coffre', solution: sol.id, texte: `Coffre : ${sol.un} en stock !` });
+    }
+    return 0;
   }
 
   prendreSolution(jeton, solutionId) {
@@ -756,7 +837,9 @@ class Partie extends EventEmitter {
       etat: this.etat,
       parcours: this.parcours ? this.parcours.nom : null,
       tempsRestantMs: Math.max(0, this.reglages.dureePartie * 60000 - this.t),
-      reglages: { longueur: this.reglages.longueur, stockMax: this.reglages.stockMax, gainAvancer: this.reglages.gainAvancer },
+      reglages: { longueur: this.reglages.longueur, stockMax: this.reglages.stockMax, gainAvancer: this.reglages.gainAvancer,
+        serie: this.reglages.serie },
+      cases: this.cases,
       paires: this.paires,
       equipes: this.equipes.map((e) => ({
         id: e.id, nom: e.nom, couleur: e.couleur, symbole: e.symbole, texte: e.texte, clair: e.clair,
@@ -767,6 +850,7 @@ class Partie extends EventEmitter {
           restantMs: e.blocage.finA === null ? null : e.blocage.finA - this.t } : null,
         protegeRestantMs: Math.max(0, e.protegeJusqua - this.t),
         succesRestantMs: Math.max(0, e.succesJusqua - this.t),
+        aspiration: this.etat === ETATS.EN_COURS && !e.blocage && this.aspiration(e),
         nbEleves: parEquipe[e.id].length,
         nbConnectes: parEquipe[e.id].filter((j) => j.connecte).length,
         // Projecteur : élèves présents, et ceux qui ont quitté la page (ils peuvent revenir avec le même pseudo).
@@ -789,6 +873,7 @@ class Partie extends EventEmitter {
       phase: j.phase,
       retour: j.retour,
       stats: j.stats,
+      serie: j.serie,
       tirage: j.tirage,
     };
     if (j.question && j.phase === 'question') {

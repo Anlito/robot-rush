@@ -460,7 +460,8 @@ test('deuxième tour : les questions ratées passent en premier (ordre aléatoir
 test('deuxième tour : les questions ratées passent en premier (ordre du parcours)', () => {
   const horloge = { now: 0 };
   const parcours = { id: 'p', nom: 'P', ordre_aleatoire: false, questions: QUESTIONS.map((q) => q.id) };
-  const p = new Partie({ questions: QUESTIONS, parcours, nbEquipes: 2, paires: PAIRES_CHANTIER, rng: rngFixe(), maintenant: () => horloge.now });
+  const p = new Partie({ questions: QUESTIONS, parcours, nbEquipes: 2, paires: PAIRES_CHANTIER,
+    reglages: { serie: 0, casesSpeciales: false, rattrapage: false }, rng: rngFixe(), maintenant: () => horloge.now });
   const avancerTemps = (ms) => { horloge.now += ms; p.tick(); };
   const jeton = p.rejoindre({ code: p.equipes[0].code, pseudo: 'a' }).jeton;
   p.rejoindre({ code: p.equipes[1].code, pseudo: 'b' });
@@ -608,4 +609,79 @@ test('couleurs enregistrées : une nouvelle partie part des couleurs choisies', 
   assert.deepEqual(p.equipes.map((e) => e.nom), ['Violette', 'Orange']);
   p.nouvellePartie({ garderEquipes: false });
   assert.deepEqual(p.equipes.map((e) => e.nom), ['Violette', 'Orange']);
+});
+
+// ---------- Séries, cases spéciales, rattrapage ----------
+
+const SANS_BONUS = { serie: 0, casesSpeciales: false, rattrapage: false };
+
+test('série : 3 bonnes réponses d\'affilée donnent 1 case, une erreur remet à zéro', () => {
+  const { p, j } = nouvellePartie({ reglages: { ...SANS_BONUS, serie: 3 } });
+  p.demarrer();
+  const e = p.equipes[0];
+  const jouer = () => { bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer'); };
+  jouer(); jouer();
+  assert.equal(e.position, 4);
+  bonneReponse(p, j.eleve0);
+  assert.equal(e.position, 5, 'boost immédiat à la 3e');
+  assert.equal(p.joueurs.get(j.eleve0).retour.boost, true);
+  p.choisirAction(j.eleve0, 'avancer');
+  mauvaiseReponse(p, j.eleve0);
+  assert.equal(p.vueEleve(j.eleve0).serie, 0);
+});
+
+test('série : boost perdu si l\'équipe est bloquée', () => {
+  const { p, j } = nouvellePartie({ reglages: { ...SANS_BONUS, serie: 1 } });
+  p.demarrer();
+  attaquer(p, j.eleve1, 'mur', 0);
+  const avant = p.equipes[0].position;
+  bonneReponse(p, j.eleve0);
+  assert.equal(p.equipes[0].position, avant);
+  assert.equal(p.joueurs.get(j.eleve0).retour.boost, false);
+});
+
+test('cases spéciales : réparties sur la piste, jamais au départ ni à l\'arrivée', () => {
+  const { p } = nouvellePartie({ reglages: { ...SANS_BONUS, casesSpeciales: true } });
+  p.demarrer();
+  assert.equal(p.cases.length, 5);
+  for (const c of p.cases) {
+    assert.ok(c.position > 0 && c.position < 30);
+    assert.ok(['turbo', 'bouclier', 'coffre'].includes(c.type));
+  }
+  assert.deepEqual(p.vuePublique().cases, p.cases);
+});
+
+test('cases spéciales : turbo, bouclier et coffre', () => {
+  const { p, j } = nouvellePartie({ reglages: { ...SANS_BONUS, casesSpeciales: true } });
+  p.demarrer();
+  p.cases = [{ position: 2, type: 'turbo' }, { position: 6, type: 'bouclier' }, { position: 8, type: 'coffre' }];
+  const e = p.equipes[0];
+  bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer');
+  assert.equal(e.position, 4, 'turbo : 2 + 2');
+  bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer');
+  assert.equal(e.position, 6);
+  assert.ok(e.protegeJusqua > p.t, 'bouclier');
+  assert.equal(p.ciblesPossibles(p.equipes[1]).some((x) => x.id === 0), false);
+  bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer');
+  assert.equal(Object.values(e.stock).reduce((a, b) => a + b, 0), 1, 'coffre : une solution en stock');
+});
+
+test('rattrapage : une équipe loin derrière gagne 1 case de plus', () => {
+  const { p, j } = nouvellePartie({ reglages: { ...SANS_BONUS, rattrapage: true } });
+  p.demarrer();
+  p.equipes[1].position = 10;
+  assert.equal(p.vuePublique().equipes[0].aspiration, true);
+  bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer');
+  assert.equal(p.equipes[0].position, 3);
+  assert.equal(p.vuePublique().equipes[1].aspiration, false);
+});
+
+test('arrivée par une case turbo : la course se termine', () => {
+  const { p, j } = nouvellePartie({ reglages: { ...SANS_BONUS, longueur: 10, casesSpeciales: true } });
+  p.demarrer();
+  p.cases = [{ position: 9, type: 'turbo' }];
+  p.equipes[0].position = 7;
+  bonneReponse(p, j.eleve0); p.choisirAction(j.eleve0, 'avancer');
+  assert.equal(p.etat, 'terminee');
+  assert.equal(p.equipes[0].position, 10);
 });

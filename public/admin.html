@@ -70,6 +70,10 @@
       <div class="champ"><label>Réglages</label><div id="reglages"></div>
         <label class="case-a-cocher"><input type="checkbox" id="solutionGarantie">
           <span>Solution garantie : pendant un blocage, le tirage contient toujours la solution qui débloque <span class="gris">(décoché : hasard total)</span></span></label>
+        <label class="case-a-cocher"><input type="checkbox" id="casesSpeciales">
+          <span>Cases spéciales sur la piste : 🚀 turbo (+2 cases), 🛡️ bouclier (10 s sans attaque), 🎁 coffre (une solution offerte)</span></label>
+        <label class="case-a-cocher"><input type="checkbox" id="rattrapage">
+          <span>Rattrapage : une équipe loin derrière gagne 1 case de plus à chaque « Avancer » <span class="gris">(aspiration)</span></span></label>
         <div class="fin-blocage" role="radiogroup" aria-label="Fin d'un blocage">
           <span class="petit-label">Fin d'un blocage</span>
           <label class="case-a-cocher"><input type="radio" name="finBlocage" value="duree">
@@ -181,7 +185,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/commun.js?v=7"></script>
 <script src="/js/blocs.js?v=6"></script>
-<script src="/js/admin.js?v=113"></script>
+<script src="/js/admin.js?v=114"></script>
 <script src="/js/admin-questions.js?v=8"></script>
 <script src="/js/admin-parcours.js?v=6"></script>
 <script src="/js/admin-fichiers.js?v=4"></script>

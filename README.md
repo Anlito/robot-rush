@@ -60,6 +60,14 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Versions de cache : `commun.js?v=7`, `course.css?v=13`, `course.js?v=13`.
 - Vérifications : `npm test`, parties simulées dans les 5 ambiances, captures accueil et course.
 
+### Séries, cases spéciales et rattrapage — 4 décembre 2026
+
+- **Série** : toutes les N bonnes réponses d'affilée d'un élève (réglage « Série pour un boost », 3 par défaut, 0 = désactivé), son équipe avance tout de suite d'une case. Une erreur remet la série à zéro ; boost perdu si l'équipe est bloquée. L'élève voit sa série (🔥) sur la question et après une bonne réponse.
+- **Cases spéciales** (case à cocher, activée par défaut) : à chaque départ, jusqu'à 5 cases réparties sur la piste, les mêmes pour toutes les équipes. 🚀 turbo : +2 cases ; 🛡️ bouclier : aucune attaque pendant 10 s ; 🎁 coffre : une solution offerte dans le stock. Elles s'estompent dans le couloir d'une équipe qui les a franchies (`Partie.deplacer`, `caseSpeciale`, `CASES_SPECIALES`).
+- **Rattrapage** (case à cocher, activé par défaut) : une équipe à au moins un cinquième de la piste de la tête (3 cases minimum) gagne 1 case de plus à chaque « Avancer » (aspiration, 💨 derrière son robot).
+- Les anciens réglages enregistrés prennent les valeurs par défaut pour ces nouvelles options.
+- Vérifications : `npm test` (102 tests, dont 6 nouveaux), parties simulées classique, Noël et Halloween.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -184,6 +192,9 @@ Choix validés avec le professeur :
 - Option de partie « **solution garantie** » (cochée par défaut) : pendant un blocage, le tirage contient toujours la
   solution qui débloque. Décochée : hasard total.
 - **Égalité** de position en fin de partie : l'équipe qui a le plus de réponses justes passe devant ; égalité parfaite = ex æquo.
+- **Série** : toutes les 3 bonnes réponses d'affilée d'un élève, son équipe avance d'une case (réglable, 0 = sans).
+- **Cases spéciales** : 🚀 turbo (+2 cases), 🛡️ bouclier (10 s sans attaque), 🎁 coffre (une solution offerte).
+- **Rattrapage** : une équipe loin derrière gagne 1 case de plus à chaque « Avancer ».
 - Une solution déjà au plafond est exclue du tirage ; « Attaquer » est grisé si aucune équipe ne peut être visée
   (toutes bloquées ou protégées).
 
