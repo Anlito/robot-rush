@@ -215,3 +215,77 @@ test('relier les paires : colonne de droite mélangée, validation par les texte
   assert.match(TYPES.relier.verifier({ donnees: { paires: [{ gauche: 'a', droite: 'b' }] } }), /2 paires/);
   assert.match(TYPES.relier.verifier({ donnees: { paires: [{ gauche: 'a', droite: 'b' }, { gauche: 'A', droite: 'c' }] } }), /identiques/);
 });
+
+// ---------- Nouveaux types : vrai/faux, réponse courte, estimation, tri, image à cliquer ----------
+const { nettoyerQuestion, probleme } = require('../server/banque');
+const rng0 = () => 0.3;
+
+test('vrai/faux : booléen ou texte, question sans choix signalée', () => {
+  const q = { type: 'vraifaux', donnees: { reponse: false } };
+  assert.equal(TYPES.vraifaux.valider(q, 'faux'), true);
+  assert.equal(TYPES.vraifaux.valider(q, true), false);
+  assert.equal(TYPES.vraifaux.valider(q, 'peut-être'), false);
+  assert.equal(TYPES.vraifaux.textes(q, true).bonne, 'Faux');
+  assert.ok(TYPES.vraifaux.verifier({ donnees: { reponse: null } }));
+});
+
+test('réponse courte : sans majuscules, accents, articles ni point final', () => {
+  const q = { type: 'courte', donnees: { reponses: ['Servomoteur', 'un servo-moteur'] } };
+  for (const r of ['servomoteur', ' SERVOMOTEUR. ', 'le servomoteur', 'servo-moteur']) assert.equal(TYPES.courte.valider(q, r), true, r);
+  assert.equal(TYPES.courte.valider(q, 'moteur'), false);
+  assert.equal(TYPES.courte.valider(q, ''), false);
+  assert.equal(TYPES.courte.valider({ donnees: { reponses: ['Énergie'] } }, 'energie'), true);
+  assert.ok(TYPES.courte.verifier({ donnees: { reponses: ['  '] } }));
+});
+
+test('estimation : juste dans la marge, curseur facultatif', () => {
+  const q = { type: 'estimation', donnees: { reponse: 100, tolerance: 10, unite: 'g' } };
+  assert.equal(TYPES.estimation.valider(q, '91'), true);
+  assert.equal(TYPES.estimation.valider(q, '110'), true);
+  assert.equal(TYPES.estimation.valider(q, '111'), false);
+  assert.equal(TYPES.estimation.textes(q, '50').bonne, '100 g (à 10 près)');
+  assert.equal(TYPES.estimation.preparer(q).vue.min, null);
+  const c = { donnees: { reponse: 30, tolerance: 5, min: 0, max: 100, pas: 5 } };
+  assert.deepEqual(TYPES.estimation.preparer(c).vue, { unite: null, min: 0, max: 100, pas: 5 });
+  assert.equal(TYPES.estimation.verifier(c), null);
+  assert.ok(TYPES.estimation.verifier({ donnees: { reponse: 30, tolerance: 5, min: 50, max: 100 } }));
+  assert.ok(TYPES.estimation.verifier({ donnees: { reponse: 30 } }), 'marge obligatoire');
+});
+
+test('tri : éléments mélangés, chaque élément dans sa catégorie', () => {
+  const q = { type: 'tri', donnees: { categories: ['Capteur', 'Actionneur'],
+    elements: [{ texte: 'bouton', categorie: 0 }, { texte: 'LED', categorie: 1 }, { texte: 'servo', categorie: 1 }] } };
+  const { vue, prive } = TYPES.tri.preparer(q, rng0);
+  assert.equal(JSON.stringify(vue).includes('"categorie"'), false, 'la vue ne donne pas la réponse');
+  const juste = vue.elements.map((t) => (t === 'bouton' ? 0 : 1));
+  assert.equal(TYPES.tri.valider(q, juste, prive), true);
+  assert.equal(TYPES.tri.valider(q, juste.map((c) => 1 - c), prive), false);
+  assert.equal(TYPES.tri.valider(q, [0, 1], prive), false);
+  assert.equal(TYPES.tri.textes(q, juste, prive).bonne, 'Capteur : bouton · Actionneur : LED, servo');
+  assert.ok(TYPES.tri.verifier({ donnees: { categories: ['A'], elements: [] } }));
+});
+
+test('image à cliquer : clic dans une zone, image obligatoire', () => {
+  const q = { type: 'zone', image: '/images/0123456789abcdef.png', donnees: { zones: [{ x: 10, y: 20, l: 30, h: 10 }], libelle: 'la LED' } };
+  assert.equal(TYPES.zone.valider(q, { x: 25, y: 25 }), true);
+  assert.equal(TYPES.zone.valider(q, { x: 50, y: 25 }), false);
+  assert.equal(TYPES.zone.valider(q, { x: 'a' }), false);
+  assert.equal(TYPES.zone.textes(q, { x: 50, y: 25 }).bonne, 'la LED');
+  assert.equal(TYPES.zone.verifier(q), null);
+  assert.ok(TYPES.zone.verifier({ ...q, image: null }));
+});
+
+test('banque : les nouveaux types sont nettoyés et vérifiés', () => {
+  const vf = nettoyerQuestion({ type: 'vraifaux', enonce: 'La LED est un capteur.', donnees: { reponse: 'faux' } });
+  assert.deepEqual(vf.donnees, { reponse: false });
+  assert.equal(probleme(vf), null);
+  const e = nettoyerQuestion({ type: 'estimation', enonce: 'Masse ?', donnees: { reponse: '12,5', tolerance: '1' } });
+  assert.equal(e.donnees.reponse, 12.5);
+  assert.equal(probleme(e), null);
+  const t = nettoyerQuestion({ type: 'tri', enonce: 'Trie', donnees: { categories: ['A', 'B'], elements: [{ texte: 'x', categorie: '0' }, { texte: 'y' }] } });
+  assert.equal(t.donnees.elements[1].categorie, -1);
+  assert.ok(probleme(t));
+  const z = nettoyerQuestion({ type: 'zone', enonce: 'Clique', donnees: { zones: [{ x: 120, y: -5, l: 10, h: 10 }] } });
+  assert.deepEqual(z.donnees.zones[0], { x: 100, y: 0, l: 10, h: 10 });
+  assert.match(probleme(z), /image/);
+});

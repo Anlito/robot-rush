@@ -47,6 +47,30 @@ const NETTOYAGE = {
   relier(d) {
     return { paires: liste(d.paires).slice(0, 6).map((p) => ({ gauche: ligne(p && p.gauche, MAX.element), droite: ligne(p && p.droite, MAX.element) })) };
   },
+  vraifaux(d) {
+    return { reponse: d.reponse === true || d.reponse === 'vrai' ? true : d.reponse === false || d.reponse === 'faux' ? false : null };
+  },
+  courte(d) {
+    return { reponses: liste(d.reponses).slice(0, 6).map((r) => ligne(r, MAX.trou)) };
+  },
+  estimation(d) {
+    const nb = (v) => { const n = typeof v === 'number' ? v : lireNombre(v); return Number.isFinite(n) ? n : null; };
+    return { reponse: nb(d.reponse), tolerance: nb(d.tolerance), min: nb(d.min), max: nb(d.max), pas: nb(d.pas),
+      unite: ligne(d.unite, MAX.unite) || null };
+  },
+  tri(d) {
+    const categories = liste(d.categories).slice(0, 4).map((c) => ligne(c, MAX.choix));
+    const elements = liste(d.elements).slice(0, 10).map((e) => ({
+      texte: ligne(e && e.texte, MAX.element),
+      categorie: Number.isInteger(Number(e && e.categorie)) ? Number(e.categorie) : -1,
+    }));
+    return { categories, elements };
+  },
+  zone(d) {
+    const pct = (v) => Math.round(Math.min(100, Math.max(0, Number(v) || 0)) * 10) / 10;
+    const zones = liste(d.zones).slice(0, 5).map((z) => ({ x: pct(z && z.x), y: pct(z && z.y), l: pct(z && z.l), h: pct(z && z.h) }));
+    return { zones, libelle: ligne(d.libelle, MAX.choix) || null };
+  },
   completer(d) {
     if (d.version === 'blocs') {
       return { version: 'blocs', ...NETTOYAGE.blocs(d), depart: Array.isArray(d.depart) ? programmeConnu(d.depart) : null };

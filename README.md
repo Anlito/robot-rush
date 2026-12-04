@@ -68,6 +68,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Les anciens réglages enregistrés prennent les valeurs par défaut pour ces nouvelles options.
 - Vérifications : `npm test` (102 tests, dont 6 nouveaux), parties simulées classique, Noël et Halloween.
 
+### Nouveaux types de questions — 4 décembre 2026
+
+- 5 types en plus : **vrai/faux** (`vraifaux`), **réponse courte** (`courte`, plusieurs écritures acceptées, sans tenir compte des majuscules, accents, article ni point final), **estimation** (`estimation`, juste à une marge près, curseur si minimum et maximum), **tri** (`tri`, ranger des éléments dans 2 à 4 catégories) et **image à cliquer** (`zone`, zones tracées à la souris sur l'image dans l'éditeur).
+- Serveur : `server/types.js` (préparer, valider, textes, vérifier) et `server/banque.js` (nettoyage). Écran élève : `public/js/questions.js`, styles dans `jouer.css`. Éditeur : `public/js/admin-questions.js`.
+- `outils-salle/MODELE-QUESTIONS-IA.md` décrit les 4 types qu'une IA peut créer (l'image à cliquer se fait dans l'espace professeur) ; le fichier exemple contient une question de chacun. `tools/eleves-factices.js` sait y répondre.
+- Vérifications : `npm test` (108 tests), aperçu élève des 5 types, éditeur (tri, tracé de zones), partie simulée avec uniquement les nouveaux types.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -209,6 +216,11 @@ Le serveur garde la réponse ; l'élève ne reçoit que ce qu'il faut pour répo
 | `qcm` | `choix` (2 à 4 textes), `bonne` (index) | choix affichés mélangés, correspondance gardée par le serveur |
 | `ordre` | `elements` dans le bon ordre | comparaison des textes (deux étapes identiques sont interchangeables) |
 | `calcul` | `reponse` (nombre), `unite` facultative | nombre exact ; virgule ou point acceptés |
+| `vraifaux` | `reponse` (`true` ou `false`) | Vrai ou Faux |
+| `courte` | `reponses` (1 à 6 écritures acceptées) | sans majuscules, accents, article au début ni point final |
+| `estimation` | `reponse`, `tolerance`, `unite` ; `min`, `max`, `pas` pour un curseur | juste à la marge près |
+| `tri` | `categories` (2 à 4), `elements` (`texte`, `categorie` = index) | éléments mélangés, chaque élément dans sa catégorie |
+| `zone` | `zones` (`x`, `y`, `l`, `h` en % de l'image), `libelle` ; image obligatoire | clic de l'élève dans une des zones |
 | `blocs` | `blocs` (blocs proposés), `sequences` (programmes acceptés) | programme Blockly relu par le serveur, comparé aux séquences acceptées |
 | `completer` | `texte` avec `___` pour chaque trou, `trous` (`bonne`, `distracteurs`), `mode` (`liste` ou `glisser`) | chaque trou comparé à sa bonne réponse (majuscules ignorées) |
 

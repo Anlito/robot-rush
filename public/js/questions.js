@@ -1,4 +1,4 @@
-/* Affichage des 5 types de questions côté élève (maquettes B2 à B6).
+/* Affichage des types de questions côté élève (maquettes B2 à B6).
  * Chaque type fournit : html(q), monter(conteneur), touche(ev) (raccourcis clavier), detruire().
  * La réponse part au serveur par ctx.repondre(reponse) ; ctx.message(texte) affiche un avertissement.
  */
@@ -423,7 +423,158 @@ RR.questions = (() => {
     };
   }
 
-  const FABRIQUES = { qcm, ordre, calcul, blocs, completer, relier };
+  // ---------- Vrai ou faux ----------
+  function vraifaux(q, ctx) {
+    let envoye = false;
+    async function choisir(v, bouton) {
+      if (envoye) return;
+      envoye = true;
+      document.querySelectorAll('.rep-vf').forEach((b) => { b.disabled = true; });
+      bouton.classList.add('choisie');
+      const r = await ctx.repondre(v);
+      if (!r.ok) {
+        envoye = false;
+        document.querySelectorAll('.rep-vf').forEach((b) => { b.disabled = false; b.classList.remove('choisie'); });
+      }
+    }
+    return {
+      html: `<div class="grille-vf">
+        <button class="rep-vf vf-vrai" type="button" data-vf="vrai"><span class="signe" aria-hidden="true">✔</span><span>Vrai</span></button>
+        <button class="rep-vf vf-faux" type="button" data-vf="faux"><span class="signe" aria-hidden="true">✘</span><span>Faux</span></button></div>`,
+      monter(z) { z.addEventListener('click', (ev) => { const b = ev.target.closest('[data-vf]'); if (b && !b.disabled) choisir(b.dataset.vf, b); }); },
+      touche(ev) {
+        const k = ev.key.toLowerCase();
+        const b = document.querySelector(k === '1' || k === 'v' ? '.vf-vrai' : k === '2' || k === 'f' ? '.vf-faux' : null);
+        if (b && !b.disabled) { b.click(); return true; }
+        return false;
+      },
+    };
+  }
+
+  // ---------- Réponse courte ----------
+  function courte(q, ctx) {
+    let champ = null;
+    function valider() {
+      const v = champ.value.trim();
+      if (!v) { ctx.message('Écris ta réponse avant de valider.'); champ.focus(); return; }
+      ctx.repondre(v);
+    }
+    return {
+      html: `<div class="calcul courte">
+        <div class="calcul-ligne"><input class="champ-courte" id="champ-courte" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" aria-label="Ta réponse" placeholder="Ta réponse">
+        ${boutonValider('Valider ↵')}</div>
+        <p class="aide-q">Un mot ou une expression courte. Majuscules et accents ne comptent pas.</p></div>`,
+      monter(z) {
+        champ = el('#champ-courte', z);
+        champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); valider(); } });
+        z.addEventListener('click', (ev) => { if (ev.target.closest('[data-valider]')) valider(); });
+        setTimeout(() => champ.focus(), 0);
+      },
+      touche: () => false,
+    };
+  }
+
+  // ---------- Estimation : curseur (si min et max) ou nombre à taper ----------
+  function estimation(q, ctx) {
+    if (q.min === null || q.max === null) {
+      const c = calcul(q, ctx);
+      return { ...c, html: c.html.replace('Chiffres uniquement.', 'Une estimation suffit : une marge est acceptée.') };
+    }
+    let curseur = null;
+    const ecrire = (v) => String(v).replace('.', ',');
+    const depart = q.min + Math.round((q.max - q.min) / 2 / q.pas) * q.pas;
+    return {
+      html: `<div class="estimation">
+        <output class="valeur-estimation" id="valeur-estimation">${ecrire(depart)}${q.unite ? ` <small>${esc(q.unite)}</small>` : ''}</output>
+        <input type="range" class="curseur-estimation" id="curseur-estimation" min="${q.min}" max="${q.max}" step="${q.pas}" value="${depart}" aria-label="Ton estimation">
+        <div class="bornes-estimation"><span>${ecrire(q.min)}</span><span>${ecrire(q.max)}</span></div>
+        ${boutonValider('Valider')}
+        <p class="aide-q">Glisse le curseur (ou flèches ← →). Une marge est acceptée.</p></div>`,
+      monter(z) {
+        curseur = el('#curseur-estimation', z);
+        const sortie = el('#valeur-estimation', z);
+        curseur.addEventListener('input', () => {
+          sortie.innerHTML = `${ecrire(curseur.value)}${q.unite ? ` <small>${esc(q.unite)}</small>` : ''}`;
+        });
+        z.addEventListener('click', (ev) => { if (ev.target.closest('[data-valider]')) ctx.repondre(curseur.value); });
+        setTimeout(() => curseur.focus(), 0);
+      },
+      touche(ev) {
+        if (ev.key === 'Enter' && curseur) { ctx.repondre(curseur.value); return true; }
+        return false;
+      },
+    };
+  }
+
+  // ---------- Tri : chaque élément dans sa catégorie ----------
+  const COULEURS_CATEGORIES = ['#2563EB', '#F97316', '#7C3AED', '#15803D'];
+  function tri(q, ctx) {
+    const choix = q.elements.map(() => null);
+    function valider() {
+      const manque = choix.filter((c) => c === null).length;
+      if (manque) { ctx.message(`Range encore ${manque} élément${manque > 1 ? 's' : ''}.`); return; }
+      ctx.repondre(choix);
+    }
+    return {
+      html: `<div class="tri">
+        <div class="legende-tri">${q.categories.map((c, k) => `<span class="pastille-cat" style="--cat:${COULEURS_CATEGORIES[k]}">${enonce(c)}</span>`).join('')}</div>
+        <div class="lignes-tri">${q.elements.map((e, i) => `<div class="ligne-tri" data-ligne="${i}">
+          <span class="element-tri">${enonce(e)}</span>
+          <div class="choix-tri" role="radiogroup" aria-label="${esc(e)}">${q.categories.map((c, k) => `<button type="button" class="bouton-cat" role="radio" aria-checked="false"
+            data-element="${i}" data-cat="${k}" style="--cat:${COULEURS_CATEGORIES[k]}">${enonce(c)}</button>`).join('')}</div></div>`).join('')}</div>
+        <div class="pied-tri">${boutonValider('Valider')}</div></div>`,
+      monter(z) {
+        z.addEventListener('click', (ev) => {
+          const b = ev.target.closest('[data-cat]');
+          if (b) {
+            const i = Number(b.dataset.element);
+            choix[i] = Number(b.dataset.cat);
+            z.querySelectorAll(`[data-element="${i}"]`).forEach((x) => {
+              const actif = x === b;
+              x.classList.toggle('actif', actif);
+              x.setAttribute('aria-checked', String(actif));
+            });
+            z.querySelector(`[data-ligne="${i}"]`).classList.add('rangee');
+          }
+          if (ev.target.closest('[data-valider]')) valider();
+        });
+      },
+      touche: () => false,
+    };
+  }
+
+  // ---------- Image à cliquer ----------
+  function zone(q, ctx) {
+    let point = null;
+    return {
+      html: `<div class="zone-clic">
+        <div class="cadre-zone" id="cadre-zone"><span class="porte-image"><img src="${esc(q.image || '')}" alt="Image de la question : clique au bon endroit" draggable="false">
+          <span class="repere-zone" id="repere-zone" hidden></span></span></div>
+        <div class="pied-zone"><p class="aide-q">Touche l'image au bon endroit, puis valide.</p>${boutonValider('Valider')}</div></div>`,
+      monter(z) {
+        const cadre = el('#cadre-zone', z);
+        const repere = el('#repere-zone', z);
+        cadre.addEventListener('click', (ev) => {
+          const r = cadre.querySelector('img').getBoundingClientRect();
+          const x = ((ev.clientX - r.left) / r.width) * 100;
+          const y = ((ev.clientY - r.top) / r.height) * 100;
+          if (x < 0 || x > 100 || y < 0 || y > 100) return;
+          point = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+          repere.hidden = false;
+          repere.style.left = `${x}%`;
+          repere.style.top = `${y}%`;
+        });
+        z.addEventListener('click', (ev) => {
+          if (!ev.target.closest('[data-valider]')) return;
+          if (!point) { ctx.message('Touche d\'abord l\'image.'); return; }
+          ctx.repondre(point);
+        });
+      },
+      touche: () => false,
+    };
+  }
+
+  const FABRIQUES = { qcm, ordre, calcul, blocs, completer, relier, vraifaux, courte, estimation, tri, zone };
 
   /** Composant d'affichage d'une question, ou null si le type est inconnu. */
   function creer(q, ctx) {

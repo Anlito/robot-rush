@@ -5,9 +5,11 @@
 
 (() => {
   const { esc, el } = RR;
-  const TYPES = [['qcm', 'QCM'], ['ordre', 'Remise en ordre'], ['calcul', 'Calcul'], ['blocs', 'Blocs'], ['completer', 'À compléter'], ['relier', 'Relier']];
+  const TYPES = [['qcm', 'QCM'], ['ordre', 'Remise en ordre'], ['calcul', 'Calcul'], ['blocs', 'Blocs'], ['completer', 'À compléter'], ['relier', 'Relier'],
+    ['vraifaux', 'Vrai / faux'], ['courte', 'Réponse courte'], ['estimation', 'Estimation'], ['tri', 'Tri'], ['zone', 'Image à cliquer']];
   const NOM_TYPE = Object.fromEntries(TYPES);
-  const COURT = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter', relier: 'Relier' };
+  const COURT = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter', relier: 'Relier',
+    vraifaux: 'Vrai/faux', courte: 'Courte', estimation: 'Estimation', tri: 'Tri', zone: 'Image' };
   const LONGS = ['blocs', 'completer'];
   const FORMES_QCM = [
     { fond: '#2563EB', texte: '#fff', forme: 'M0 -8L8.5 7H-8.5Z' },
@@ -29,6 +31,11 @@
     blocs: () => ({ blocs: ['led_etat', 'attendre', 'si_alors', 'si_sinon', 'bouton_etat'], sequences: [] }),
     completer: () => ({ version: 'texte', texte: '', mode: 'liste', trous: [] }),
     relier: () => ({ paires: [{ gauche: '', droite: '' }, { gauche: '', droite: '' }, { gauche: '', droite: '' }] }),
+    vraifaux: () => ({ reponse: true }),
+    courte: () => ({ reponses: ['', ''] }),
+    estimation: () => ({ reponse: null, tolerance: null, min: null, max: null, pas: null, unite: null }),
+    tri: () => ({ categories: ['', ''], elements: [{ texte: '', categorie: 0 }, { texte: '', categorie: 1 }, { texte: '', categorie: 0 }] }),
+    zone: () => ({ zones: [], libelle: null }),
   };
   const COMPLETER_BLOCS = () => ({ version: 'blocs', blocs: ['led_etat', 'attendre'], broches: false, sequences: [], depart: null });
   const estCompleterBlocs = (q) => q.type === 'completer' && q.donnees.version === 'blocs';
@@ -214,6 +221,51 @@
             <button type="button" class="puce-filtre ${d.mode === 'glisser' ? 'actif' : ''}" data-mode="glisser">Glisser-déposer</button>
             <button type="button" class="puce-filtre ${d.mode === 'liste' ? 'actif' : ''}" data-mode="liste">Liste déroulante</button></div>`;
       }
+      case 'vraifaux':
+        return `<b>Bonne réponse</b><div class="ligne-mode">
+          <label class="case-a-cocher"><input type="radio" name="bonne-vf" value="vrai" ${d.reponse === true ? 'checked' : ''}><span>Vrai</span></label>
+          <label class="case-a-cocher"><input type="radio" name="bonne-vf" value="faux" ${d.reponse === false ? 'checked' : ''}><span>Faux</span></label></div>
+          <span class="aide">Écrire l'énoncé comme une affirmation : « La LED est un capteur. »</span>`;
+      case 'courte':
+        return `<b>Réponses acceptées</b>
+          ${d.reponses.map((r, i) => `<div class="ligne-ordre"><b class="mono">${i + 1}</b>
+            <input data-courte="${i}" value="${esc(r)}" maxlength="80" placeholder="${i ? 'Autre écriture acceptée (option)' : 'Réponse attendue'}">
+            <button class="mini-bouton retirer" type="button" data-retirer-courte="${i}" ${d.reponses.length <= 1 ? 'disabled' : ''} aria-label="Retirer la réponse ${i + 1}">×</button></div>`).join('')}
+          ${d.reponses.length < 6 ? '<button class="lien-bouton" type="button" data-ajouter-courte>+ Ajouter une écriture acceptée</button>' : ''}
+          <span class="aide">Majuscules, accents, article au début (le, la, un…) et point final ne comptent pas. Ajouter les synonymes et les fautes courantes à accepter.</span>`;
+      case 'estimation': {
+        const champ = (cle, libelle, aide = '') => `<div class="champ"><label for="estim-${cle}">${libelle}</label>
+          <input id="estim-${cle}" class="mono" data-estim="${cle}" inputmode="decimal" value="${esc(d[cle] ?? '')}" placeholder="${aide}"></div>`;
+        return `<b>Estimation</b><div class="ligne-calcul">
+          ${champ('reponse', 'Valeur attendue')}${champ('tolerance', 'Marge acceptée (±)', 'ex. 10')}
+          <div class="champ"><label for="estim-unite">Unité (option)</label><input id="estim-unite" data-estim="unite" maxlength="12" value="${esc(d.unite || '')}" placeholder="ex. g, cm"></div></div>
+          <div class="ligne-calcul">${champ('min', 'Curseur : minimum', 'option')}${champ('max', 'Curseur : maximum', 'option')}${champ('pas', 'Pas du curseur', '1')}</div>
+          <span class="aide">Juste si la réponse est entre valeur − marge et valeur + marge. Avec un minimum et un maximum, l'élève répond avec un curseur ; sinon il tape le nombre.</span>`;
+      }
+      case 'tri':
+        return `<b>Catégories</b>
+          ${d.categories.map((c, k) => `<div class="ligne-ordre"><b class="mono">${String.fromCharCode(65 + k)}</b>
+            <input data-cat-nom="${k}" value="${esc(c)}" maxlength="150" placeholder="Catégorie ${String.fromCharCode(65 + k)}">
+            <button class="mini-bouton retirer" type="button" data-retirer-cat="${k}" ${d.categories.length <= 2 ? 'disabled' : ''} aria-label="Retirer la catégorie">×</button></div>`).join('')}
+          ${d.categories.length < 4 ? '<button class="lien-bouton" type="button" data-ajouter-cat>+ Ajouter une catégorie</button>' : ''}
+          <b>Éléments à trier</b>
+          ${d.elements.map((e, i) => `<div class="ligne-paire"><b class="mono">${i + 1}</b>
+            <input data-tri-texte="${i}" value="${esc(e.texte)}" maxlength="150" placeholder="Élément ${i + 1}">
+            <span aria-hidden="true">→</span>
+            <select data-tri-cat="${i}" aria-label="Catégorie de l'élément ${i + 1}">${d.categories.map((c, k) => `<option value="${k}" ${e.categorie === k ? 'selected' : ''}>${String.fromCharCode(65 + k)}${c ? ` · ${esc(c)}` : ''}</option>`).join('')}</select>
+            <button class="mini-bouton retirer" type="button" data-retirer-tri="${i}" ${d.elements.length <= 2 ? 'disabled' : ''} aria-label="Retirer l'élément ${i + 1}">×</button></div>`).join('')}
+          ${d.elements.length < 10 ? '<button class="lien-bouton" type="button" data-ajouter-tri>+ Ajouter un élément</button>' : ''}
+          <span class="aide">L'élève voit les éléments mélangés et choisit une catégorie pour chacun. 2 à 4 catégories, jusqu'à 10 éléments.</span>`;
+      case 'zone':
+        if (!q.image) return '<b>Image à cliquer</b><p class="aide">Ajoutez d\'abord l\'image (cadre « Image » à droite de l\'énoncé), puis tracez dessus la zone à toucher.</p>';
+        return `<b>Zones à toucher</b>
+          <div class="editeur-zone" id="editeur-zone"><img src="${esc(q.image)}" alt="" draggable="false">
+            ${d.zones.map((z, i) => `<span class="zone-tracee" style="left:${z.x}%;top:${z.y}%;width:${z.l}%;height:${z.h}%"><b>${i + 1}</b></span>`).join('')}
+            <span class="zone-tracee en-cours" id="zone-en-cours" hidden></span></div>
+          <div class="ligne-mode">${d.zones.map((z, i) => `<button type="button" class="puce-filtre" data-retirer-zone="${i}">Zone ${i + 1} ×</button>`).join('') || '<span class="aide">Aucune zone : cliquer-glisser sur l\'image pour en tracer une.</span>'}</div>
+          <div class="champ"><label for="zone-libelle">Ce qu'il fallait toucher (affiché après une erreur)</label>
+            <input id="zone-libelle" data-zone-libelle maxlength="150" value="${esc(d.libelle || '')}" placeholder="ex. le servomoteur"></div>
+          <span class="aide">Cliquer-glisser sur l'image pour tracer une zone (jusqu'à 5). Un clic de l'élève dans n'importe quelle zone est juste.</span>`;
       default:
         return '<p>Type inconnu.</p>';
     }
@@ -294,6 +346,16 @@
     else if (t.dataset.ordre !== undefined) d.elements[Number(t.dataset.ordre)] = t.value;
     else if (t.dataset.paire !== undefined) d.paires[Number(t.dataset.paire)][t.dataset.cote] = t.value;
     else if (t.dataset.calcul) d[t.dataset.calcul] = t.value;
+    else if (t.dataset.courte !== undefined) d.reponses[Number(t.dataset.courte)] = t.value;
+    else if (t.dataset.estim) d[t.dataset.estim] = t.value;
+    else if (t.dataset.catNom !== undefined) {
+      const k = Number(t.dataset.catNom);
+      d.categories[k] = t.value;
+      zone.querySelectorAll(`[data-tri-cat] option[value="${k}"]`).forEach((o) => { o.textContent = `${String.fromCharCode(65 + k)}${t.value ? ` · ${t.value}` : ''}`; });
+    }
+    else if (t.dataset.triTexte !== undefined) d.elements[Number(t.dataset.triTexte)].texte = t.value;
+    else if (t.dataset.triCat !== undefined) { d.elements[Number(t.dataset.triCat)].categorie = Number(t.value); modification({ delai: 200 }); return; }
+    else if (t.dataset.zoneLibelle !== undefined) d.libelle = t.value;
     else if (t.dataset.completer === 'texte') {
       d.texte = t.value;
       const avant = d.trous.length;
@@ -317,6 +379,7 @@
   zone.addEventListener('change', (ev) => {
     const t = ev.target;
     if (!brouillon) return;
+    if (t.name === 'bonne-vf') { brouillon.donnees.reponse = t.value === 'vrai'; modification({ delai: 200 }); }
     if (t.name === 'bonne-qcm') { brouillon.donnees.bonne = Number(t.value); modification({ redessiner: true, delai: 200 }); }
     if (t.dataset.champ === 'niveau') { brouillon.niveau = t.value; modification({ delai: 200 }); }
     if (t.dataset.champ === 'bonus') { brouillon.bonus = Number(t.value); modification({ delai: 200 }); }
@@ -338,6 +401,22 @@
       modification({ delai: 200 });
       return;
     }
+    if (c('[data-ajouter-courte]')) { d.reponses.push(''); modification({ redessiner: true }); el(`[data-courte="${d.reponses.length - 1}"]`).focus(); }
+    const rc = c('[data-retirer-courte]');
+    if (rc) { d.reponses.splice(Number(rc.dataset.retirerCourte), 1); modification({ redessiner: true, delai: 300 }); }
+    if (c('[data-ajouter-cat]')) { d.categories.push(''); modification({ redessiner: true }); el(`[data-cat-nom="${d.categories.length - 1}"]`).focus(); }
+    const rcat = c('[data-retirer-cat]');
+    if (rcat) {
+      const k = Number(rcat.dataset.retirerCat);
+      d.categories.splice(k, 1);
+      d.elements.forEach((e) => { if (e.categorie === k) e.categorie = 0; else if (e.categorie > k) e.categorie--; });
+      modification({ redessiner: true, delai: 300 });
+    }
+    if (c('[data-ajouter-tri]')) { d.elements.push({ texte: '', categorie: 0 }); modification({ redessiner: true }); el(`[data-tri-texte="${d.elements.length - 1}"]`).focus(); }
+    const rt = c('[data-retirer-tri]');
+    if (rt) { d.elements.splice(Number(rt.dataset.retirerTri), 1); modification({ redessiner: true, delai: 300 }); }
+    const rz = c('[data-retirer-zone]');
+    if (rz) { d.zones.splice(Number(rz.dataset.retirerZone), 1); modification({ redessiner: true, delai: 300 }); }
     if (c('[data-ajouter-paire]')) { d.paires.push({ gauche: '', droite: '' }); modification({ redessiner: true }); el(`[data-paire="${d.paires.length - 1}"]`).focus(); }
     const rp = c('[data-retirer-paire]');
     if (rp) { d.paires.splice(Number(rp.dataset.retirerPaire), 1); modification({ redessiner: true, delai: 300 }); }
@@ -402,6 +481,38 @@
   });
   zone.addEventListener('keydown', (ev) => {
     if (ev.target.id === 'depot-image' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!brouillon.image) el('#fichier-image').click(); }
+  });
+
+  // ---------- Image à cliquer : tracer une zone en cliquant-glissant sur l'image ----------
+  let trace = null;
+  const pourcent = (ev, img) => {
+    const r = img.getBoundingClientRect();
+    const borne = (v) => Math.min(100, Math.max(0, v));
+    return { x: borne(((ev.clientX - r.left) / r.width) * 100), y: borne(((ev.clientY - r.top) / r.height) * 100) };
+  };
+  zone.addEventListener('pointerdown', (ev) => {
+    const cadre = ev.target.closest('#editeur-zone');
+    if (!cadre || !brouillon || brouillon.type !== 'zone' || brouillon.donnees.zones.length >= 5) return;
+    ev.preventDefault();
+    cadre.setPointerCapture(ev.pointerId);
+    trace = { cadre, img: cadre.querySelector('img'), depart: pourcent(ev, cadre.querySelector('img')) };
+  });
+  const rectangle = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), l: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
+  zone.addEventListener('pointermove', (ev) => {
+    if (!trace) return;
+    const r = rectangle(trace.depart, pourcent(ev, trace.img));
+    const e = el('#zone-en-cours');
+    Object.assign(e.style, { left: `${r.x}%`, top: `${r.y}%`, width: `${r.l}%`, height: `${r.h}%` });
+    e.hidden = false;
+  });
+  zone.addEventListener('pointerup', (ev) => {
+    if (!trace) return;
+    const r = rectangle(trace.depart, pourcent(ev, trace.img));
+    trace = null;
+    if (r.l < 1.5 || r.h < 1.5) { el('#zone-en-cours').hidden = true; return; }
+    const arrondi = (v) => Math.round(v * 10) / 10;
+    brouillon.donnees.zones.push({ x: arrondi(r.x), y: arrondi(r.y), l: arrondi(r.l), h: arrondi(r.h) });
+    modification({ redessiner: true, delai: 300 });
   });
 
   // ---------- Image ----------

@@ -5,7 +5,8 @@
 
 (() => {
   const { esc, el } = RR;
-  const COURT = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter' };
+  const COURT = { qcm: 'QCM', ordre: 'Ordre', calcul: 'Calcul', blocs: 'Blocs', completer: 'À compléter', relier: 'Relier',
+    vraifaux: 'Vrai/faux', courte: 'Courte', estimation: 'Estimation', tri: 'Tri', zone: 'Image' };
   const POIGNEE = '<span class="poignee-p" aria-hidden="true">⠿</span>';
 
   let choisi = null;      // id du parcours affiché

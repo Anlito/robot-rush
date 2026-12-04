@@ -9,7 +9,7 @@ exact du fichier. Le fichier qu'elle produit s'importe directement dans le jeu.
    [`exemple-questions-robot-rush.json`](exemple-questions-robot-rush.json) (une question de chaque type et de chaque variante),
    puis écrire la demande, par exemple :
    > Crée 12 questions Robot Rush pour des élèves de 5e sur la programmation d'une LED et d'un bouton :
-   > 4 QCM, 2 remises en ordre, 2 calculs, 2 programmes à compléter (texte), 2 blocs à compléter et 2 « relier ».
+   > 3 QCM, 2 vrai/faux, 2 réponses courtes, 1 estimation, 1 tri, 1 remise en ordre, 1 calcul et 1 « relier ».
    > Mets un bonus de 2 cases aux 2 questions les plus difficiles.
    > Ajoute un parcours « LED et bouton » avec toutes ces questions.
 2. Copier le fichier JSON donné par l'IA dans le Bloc-notes, l'enregistrer sous le nom `questions-ia.json`
@@ -40,7 +40,7 @@ une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répo
 | Champ | Contenu |
 |---|---|
 | `id` | identifiant au choix, unique dans le fichier : `"q-1"`, `"q-2"`… (le jeu renumérote à l'import) |
-| `type` | `"qcm"`, `"ordre"`, `"calcul"`, `"blocs"`, `"completer"` ou `"relier"` |
+| `type` | `"qcm"`, `"vraifaux"`, `"courte"`, `"estimation"`, `"tri"`, `"ordre"`, `"calcul"`, `"blocs"`, `"completer"` ou `"relier"` (le type `"zone"`, image à cliquer, se crée seulement dans l'espace professeur car il faut une image) |
 | `niveau` | `"5e"`, `"4e"`, `"3e"`, `"SEGPA"` ou `"autre"` |
 | `titre` | 80 caractères au plus, vu seulement par le professeur, pour retrouver la question (ex. « LED : si / sinon ») |
 | `enonce` | 600 caractères au plus ; un mot entre accents graves, comme `` `score` ``, s'affiche comme du code |
@@ -56,6 +56,36 @@ une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répo
 Les réponses sont mélangées à l'affichage.
 ```
 { "choix": ["setup()", "loop()", "main()", "start()"], "bonne": 1 }
+```
+
+**`vraifaux`** : l'énoncé est une affirmation ; `reponse` vaut `true` (vrai) ou `false` (faux).
+Varier : environ autant de vraies que de fausses.
+```
+{ "reponse": false }
+```
+
+**`courte`** : l'élève tape un mot ou une expression courte. `reponses` = 1 à 6 écritures acceptées (80 caractères au plus) :
+la réponse attendue, puis ses synonymes et variantes courantes (pluriel, avec ou sans tiret). Majuscules, accents,
+article au début (le, la, un…) et point final ne comptent pas. Réserver ce type aux réponses d'un ou deux mots
+sans ambiguïté.
+```
+{ "reponses": ["servomoteur", "servo-moteur", "servo"] }
+```
+
+**`estimation`** : l'élève donne un nombre approché. `reponse` = valeur attendue, `tolerance` = marge acceptée
+(juste si la réponse est entre `reponse - tolerance` et `reponse + tolerance`), `unite` facultative.
+Avec `min` et `max` (et `pas`, 1 par défaut), l'élève répond avec un curseur ; sinon mettre `null` et il tape le nombre.
+`reponse` doit être entre `min` et `max`.
+```
+{ "reponse": 30, "tolerance": 10, "min": 0, "max": 200, "pas": 5, "unite": "g" }
+```
+
+**`tri`** : 2 à 4 catégories (150 caractères au plus) et 2 à 10 éléments à ranger ; `categorie` = position de la
+catégorie **en partant de 0**. L'élève voit les éléments mélangés et choisit une catégorie pour chacun.
+```
+{ "categories": ["Capteur", "Actionneur"],
+  "elements": [ { "texte": "bouton poussoir", "categorie": 0 }, { "texte": "LED", "categorie": 1 },
+                { "texte": "servomoteur", "categorie": 1 } ] }
 ```
 
 **`ordre`** : 2 à 8 étapes **dans le bon ordre** (150 caractères au plus) ; l'élève les reçoit mélangées.
