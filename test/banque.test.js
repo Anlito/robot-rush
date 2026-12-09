@@ -199,6 +199,11 @@ test('le modèle pour l\'IA (outils-salle/MODELE-QUESTIONS-IA.md) reste importab
   assert.equal(r.incompletes, 0);
   assert.equal(r.questions, fichier.questions.length);
   for (const q of b.questions) assert.equal(probleme(q), null, q.titre);
+  // L'exemple complet montre tous les types que l'IA peut créer, et un parcours qui les contient tous.
+  const { TYPES } = require('../server/types');
+  for (const type of Object.keys(TYPES).filter((x) => x !== 'zone')) assert.ok(fichier.questions.some((q) => q.type === type), `type ${type} absent de l'exemple complet`);
+  assert.equal(b.parcours.length, 1);
+  assert.equal(b.parcours[0].questions.length, fichier.questions.length);
 });
 
 test('le fichier exemple (outils-salle/exemple-questions-robot-rush.json) couvre tous les types et s\'importe sans erreur', () => {

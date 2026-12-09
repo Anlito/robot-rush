@@ -18,6 +18,16 @@ exact du fichier. Le fichier qu'elle produit s'importe directement dans le jeu.
 4. **Relire chaque question** (bouton *Aperçu élève*) : une IA se trompe parfois. Les questions mal remplies sont
    marquées « ! » et ne sont pas posées tant qu'elles ne sont pas corrigées.
 
+Autre exemple de demande, pour un parcours complet prêt à jouer :
+> Crée un parcours Robot Rush « Le servomoteur » pour des 4e, pour une partie de 15 minutes sur une piste de 40 cases :
+> 20 questions de difficulté progressive, en variant les types (au moins 6 types différents, dont 2 programmes à
+> assembler en blocs). Mets un bonus de 1 à 3 cases aux 4 questions les plus difficiles.
+> Notions : angle de 0 à 180°, attendre entre deux positions, boucle répéter, condition avec un bouton.
+
+Conseils : 15 à 25 questions pour une partie de 10 à 15 minutes ; demander des notions précises (celles vues en
+cours) ; préciser le niveau. L'image à cliquer (type « zone ») ne se fait pas par l'IA : l'ajouter ensuite dans
+l'espace professeur, avec sa propre image.
+
 ---
 
 ## Consigne pour l'IA
@@ -27,6 +37,25 @@ Tu crées des questions pour **Robot Rush**, un jeu de course en équipes utilis
 Réponds **uniquement** avec un fichier JSON valide, dans un seul bloc de code, au format décrit ci-dessous.
 Pas de commentaire dans le JSON. Textes en français, adaptés au niveau demandé, courts et sans ambiguïté :
 une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répondre.
+
+### Règles de qualité
+
+- **Une seule bonne réponse**, que le professeur ne pourrait pas contester. Pas de « toujours », « jamais »,
+  « parfois » piégeux, pas de double négation, pas de question d'opinion.
+- **Énoncé autonome et court** (1 à 3 phrases) : l'élève doit pouvoir répondre sans voir le programme du cours.
+  Donner le branchement (broches) dès qu'il compte.
+- **Mauvaises réponses plausibles** (QCM, trous à compléter) : de vraies erreurs d'élève, de longueur proche
+  de la bonne réponse. Pas de « toutes les réponses » ni « aucune réponse ». La bonne réponse n'est pas toujours
+  à la même position (`bonne` varie de 0 à 3).
+- **Varier les types** : pas plus de 40 % de QCM ; alterner questions rapides (vrai/faux, QCM, réponse courte)
+  et questions plus longues (blocs, à compléter, relier). Dans un parcours, aller du plus simple au plus difficile.
+- **Bonus** réservé aux questions vraiment plus difficiles (environ 1 sur 5), de 1 à 3 cases en général.
+- **Explication utile** : elle dit pourquoi la bonne réponse est juste, en une ou deux phrases, sans répéter l'énoncé.
+- **Respecter les limites** du format (nombres de choix, de paires, de trous, longueurs de texte) : une question
+  hors limites est refusée ou marquée « ! » à l'import.
+- **Vérifier avant d'envoyer** : chaque calcul refait, chaque `bonne` et `categorie` comptée depuis 0, chaque
+  programme `blocs` relu bloc par bloc, chaque `id` de parcours présent dans les questions, JSON valide
+  (guillemets droits, pas de virgule finale).
 
 ### Structure du fichier
 
@@ -187,6 +216,8 @@ ajouter une seconde séquence seulement pour une vraie variante (par exemple com
   "reglages": { "dureePartie": 12, "longueur": 30 } }
 ```
 `dureePartie` : minutes (1 à 60) ; `longueur` : cases de la piste (5 à 100) ; `reglages` peut rester `{}`.
+`ordre_aleatoire` : `true` pour mélanger les questions à chaque partie, `false` pour les poser dans l'ordre de la liste
+(utile pour un parcours de difficulté progressive).
 
 ### Exemple complet de fichier
 
@@ -235,11 +266,31 @@ ajouter une seconde séquence seulement pour une vraie variante (par exemple com
       "enonce": "Relie chaque composant à son rôle.",
       "explication": "Le bouton est un capteur (il informe), la LED et le servomoteur sont des actionneurs (ils agissent).",
       "donnees": { "paires": [ { "gauche": "Bouton poussoir", "droite": "capteur" }, { "gauche": "LED", "droite": "actionneur lumineux" },
-        { "gauche": "Servomoteur", "droite": "actionneur de mouvement" }, { "gauche": "Arduino", "droite": "carte programmable" } ] } }
+        { "gauche": "Servomoteur", "droite": "actionneur de mouvement" }, { "gauche": "Arduino", "droite": "carte programmable" } ] } },
+    { "id": "q-8", "type": "vraifaux", "niveau": "5e", "titre": "setup() se répète ?", "image": null, "duree_s": null,
+      "enonce": "La partie setup() d'un programme Arduino se répète sans fin.",
+      "explication": "Faux : setup() s'exécute une seule fois au démarrage ; c'est loop() qui se répète.",
+      "donnees": { "reponse": false } },
+    { "id": "q-9", "type": "courte", "niveau": "5e", "titre": "Nom du moteur qui tourne d'un angle", "image": null, "duree_s": null,
+      "enonce": "Comment s'appelle le moteur que l'on peut placer à un angle précis, de 0 à 180° ?",
+      "explication": "Le servomoteur se place à l'angle demandé, contrairement à un moteur classique qui tourne en continu.",
+      "donnees": { "reponses": ["servomoteur", "servo-moteur", "servo"] } },
+    { "id": "q-10", "type": "estimation", "niveau": "4e", "titre": "Angle du servo au milieu", "image": null, "duree_s": null,
+      "enonce": "Le servomoteur va de 0° à 180°. À quel angle faut-il le placer pour qu'il soit au milieu ?",
+      "explication": "Le milieu de 0° à 180° est 90°.",
+      "donnees": { "reponse": 90, "tolerance": 10, "min": 0, "max": 180, "pas": 5, "unite": "°" } },
+    { "id": "q-11", "type": "tri", "niveau": "5e", "titre": "Capteur ou actionneur ?", "image": null, "duree_s": null, "bonus": 1,
+      "enonce": "Range chaque composant : capteur (il informe la carte) ou actionneur (il agit).",
+      "explication": "Le bouton et le capteur de lumière informent la carte ; la LED, le buzzer et le servomoteur agissent.",
+      "donnees": { "categories": ["Capteur", "Actionneur"],
+        "elements": [ { "texte": "bouton poussoir", "categorie": 0 }, { "texte": "LED", "categorie": 1 },
+          { "texte": "capteur de lumière", "categorie": 0 }, { "texte": "buzzer", "categorie": 1 },
+          { "texte": "servomoteur", "categorie": 1 } ] } }
   ],
   "parcours": [
-    { "id": "p-1", "nom": "LED et bouton", "ordre_aleatoire": true,
-      "questions": ["q-1", "q-2", "q-3", "q-4", "q-5", "q-6", "q-7"], "reglages": {} }
+    { "id": "p-1", "nom": "LED, bouton et servo", "ordre_aleatoire": false,
+      "questions": ["q-8", "q-1", "q-9", "q-2", "q-3", "q-10", "q-4", "q-11", "q-5", "q-6", "q-7"],
+      "reglages": { "dureePartie": 10, "longueur": 30 } }
   ]
 }
 ```
