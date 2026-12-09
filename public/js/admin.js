@@ -93,10 +93,10 @@
   };
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !el('#fond-modale').hidden) Admin.fermerModale(); });
 
-  // ---------- Onglets Partie / Questions / Parcours ----------
+  // ---------- Onglets Partie / Questions / Parcours / Historique / IA ----------
   function onglet() {
-    const nom = ['questions', 'parcours', 'historique'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'partie';
-    for (const v of ['partie', 'questions', 'parcours', 'historique']) el(`#vue-${v}`).hidden = v !== nom;
+    const nom = ['questions', 'parcours', 'historique', 'ia'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'partie';
+    for (const v of ['partie', 'questions', 'parcours', 'historique', 'ia']) el(`#vue-${v}`).hidden = v !== nom;
     document.querySelectorAll('.onglet').forEach((o) => {
       o.classList.toggle('actif', o.dataset.onglet === nom);
       if (o.dataset.onglet === nom) o.setAttribute('aria-current', 'page'); else o.removeAttribute('aria-current');

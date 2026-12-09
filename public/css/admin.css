@@ -199,3 +199,19 @@ select.mini-bouton { appearance: none; text-align: center; text-align-last: cent
 .zone-tracee { position: absolute; border: 3px solid #DC2626; background: rgba(220,38,38,.18); border-radius: 4px; pointer-events: none; }
 .zone-tracee b { position: absolute; top: 2px; left: 4px; line-height: 1; font-size: 14px; color: #fff; background: #DC2626; padding: 2px 5px; border-radius: 4px; }
 .zone-tracee.en-cours { border-style: dashed; }
+
+/* ----- Créer avec une IA ----- */
+.vue-ia { height: calc(100vh - 60px); overflow-y: auto; }
+.page-ia { max-width: 900px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 14px; }
+.page-ia h2 { font-family: var(--f-titre); margin: 0; }
+.etapes-ia { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 16px; line-height: 1.5; }
+.etapes-ia > li { padding-left: 4px; }
+.boutons-ia { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.boutons-ia a.btn { text-decoration: none; color: var(--encre); }
+.demande-ia { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.demande-ia pre, .consigne-ia pre { flex: 1; margin: 0; padding: 10px 12px; background: var(--blanc); border: 1.5px solid var(--trait);
+  border-radius: 8px; font-family: var(--f-mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.consigne-ia { background: var(--blanc); border: 1.5px solid var(--trait); border-radius: 10px; padding: 10px 14px; }
+.consigne-ia summary { font-weight: 700; cursor: pointer; }
+.demande-ia pre { font-family: inherit; font-size: 14px; line-height: 1.5; }
+.consigne-ia pre { margin-top: 10px; border: none; padding: 0; max-height: 70vh; overflow-y: auto; }

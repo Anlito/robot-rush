@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/robots/robot-verte-normal.svg">
 <link rel="stylesheet" href="/fonts/polices.css?v=4">
 <link rel="stylesheet" href="/css/commun.css?v=6">
-<link rel="stylesheet" href="/css/admin.css?v=24">
+<link rel="stylesheet" href="/css/admin.css?v=25">
 <link rel="stylesheet" href="/css/admin-banque.css?v=13">
 </head>
 <body>
@@ -32,6 +32,7 @@
       <a class="onglet" href="#questions" data-onglet="questions">Questions</a>
       <a class="onglet" href="#parcours" data-onglet="parcours">Parcours</a>
       <a class="onglet" href="#historique" data-onglet="historique">Historique</a>
+      <a class="onglet" href="#ia" data-onglet="ia">Créer avec une IA</a>
     </nav>
     <div class="liens">
       <span class="lien-partie">Ouvrir <a href="/course" target="_blank" rel="noopener">/course</a> au projecteur</span>
@@ -159,6 +160,49 @@
     <datalist id="liste-classes-h"></datalist>
   </div>
 
+  <!-- Créer des questions et un parcours avec une IA : consigne et fichier exemple, toujours à portée de main -->
+  <div class="vue-admin vue-ia" id="vue-ia" hidden>
+    <div class="page-ia">
+      <h2>Créer des questions et un parcours avec une IA</h2>
+      <p class="aide">Robot Rush n'appelle aucune IA lui-même : vous donnez la consigne ci-dessous à l'IA de votre choix
+        (ChatGPT, Claude, Le Chat…), elle répond par un fichier JSON, et vous l'importez ici.</p>
+      <ol class="etapes-ia">
+        <li><b>Donner la consigne et le fichier exemple à l'IA.</b> Le plus simple : télécharger les deux fichiers et les
+          joindre à la conversation. Sinon, copier la consigne et la coller au début du message.
+          <div class="boutons-ia">
+            <button class="btn btn-primaire" type="button" id="btn-copier-consigne">Copier la consigne</button>
+            <a class="btn" href="/ia/MODELE-QUESTIONS-IA.md" download>Télécharger la consigne</a>
+            <a class="btn" href="/ia/exemple-questions-robot-rush.json" download>Télécharger le fichier exemple</a>
+          </div></li>
+        <li><b>Écrire la demande</b> : niveau, notions vues en cours, nombre et types de questions, parcours voulu.
+          Deux exemples à copier puis adapter :
+          <div class="demande-ia">
+            <pre id="demande-ia-1">Crée 12 questions Robot Rush pour des élèves de 5e sur la programmation d'une LED et d'un bouton : 3 QCM, 2 vrai/faux, 2 réponses courtes, 1 estimation, 1 tri, 1 remise en ordre, 1 calcul et 1 « relier ».
+Mets un bonus de 2 cases aux 2 questions les plus difficiles.
+Ajoute un parcours « LED et bouton » avec toutes ces questions.</pre>
+            <button class="btn btn-petit" type="button" data-copier="#demande-ia-1">Copier</button>
+          </div>
+          <div class="demande-ia">
+            <pre id="demande-ia-2">Crée un parcours Robot Rush « Le servomoteur » pour des 4e, pour une partie de 15 minutes sur une piste de 40 cases : 20 questions de difficulté progressive, en variant les types (au moins 6 types différents, dont 2 programmes à assembler en blocs).
+Mets un bonus de 1 à 3 cases aux 4 questions les plus difficiles.
+Notions : angle de 0 à 180°, attendre entre deux positions, boucle répéter, condition avec un bouton.</pre>
+            <button class="btn btn-petit" type="button" data-copier="#demande-ia-2">Copier</button>
+          </div>
+          <span class="aide">15 à 25 questions conviennent pour une partie de 10 à 15 minutes.</span></li>
+        <li><b>Enregistrer la réponse de l'IA</b> : copier son JSON dans le Bloc-notes et l'enregistrer sous
+          <code>questions-ia.json</code> (Type : <i>Tous les fichiers</i>, Codage : <i>UTF-8</i>).</li>
+        <li><b>Importer le fichier</b> puis choisir <i>Ajouter à ma banque</i>. Le parcours arrive avec ses questions.
+          <div class="boutons-ia"><button class="btn" type="button" id="btn-importer-ia">Importer JSON</button></div></li>
+        <li><b>Relire chaque question</b> avec le bouton <i>Aperçu élève</i> : une IA se trompe parfois. Une question marquée
+          « ! » n'est pas posée tant qu'elle n'est pas corrigée. L'image à cliquer se crée à la main, dans l'onglet Questions.</li>
+      </ol>
+      <details class="consigne-ia">
+        <summary>Lire la consigne complète</summary>
+        <pre id="texte-consigne-ia">Chargement…</pre>
+      </details>
+    </div>
+  </div>
+
   <!-- C3 · Parcours -->
   <div class="vue-admin vue-parcours" id="vue-parcours" hidden>
     <aside class="liste-parcours">
@@ -180,10 +224,11 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/commun.js?v=7"></script>
 <script src="/js/blocs.js?v=6"></script>
-<script src="/js/admin.js?v=115"></script>
+<script src="/js/admin.js?v=116"></script>
 <script src="/js/admin-questions.js?v=9"></script>
 <script src="/js/admin-parcours.js?v=7"></script>
 <script src="/js/admin-fichiers.js?v=4"></script>
 <script src="/js/admin-historique.js?v=4"></script>
+<script src="/js/admin-ia.js?v=1"></script>
 </body>
 </html>
