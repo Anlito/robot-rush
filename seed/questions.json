@@ -3,6 +3,10 @@
     "id": "q-001",
     "type": "qcm",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Dans un programme Arduino, quelle partie s'exécute en boucle indéfiniment ?",
     "image": null,
@@ -21,6 +25,9 @@
     "id": "q-002",
     "type": "qcm",
     "niveau": "5e",
+    "categories": [
+      "Technologie"
+    ],
     "duree_s": null,
     "enonce": "Quel composant permet de faire tourner un bras à un angle précis ?",
     "image": null,
@@ -39,6 +46,10 @@
     "id": "q-003",
     "type": "qcm",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "« Si bouton appuyé alors allumer la LED sinon éteindre la LED » : que se passe-t-il quand le bouton est relâché ?",
     "image": null,
@@ -57,6 +68,10 @@
     "id": "q-004",
     "type": "qcm",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Qu'est-ce qu'un algorithme ?",
     "image": null,
@@ -75,6 +90,9 @@
     "id": "q-005",
     "type": "qcm",
     "niveau": "4e",
+    "categories": [
+      "Technologie"
+    ],
     "duree_s": null,
     "enonce": "Quels états peut prendre une broche numérique ?",
     "image": null,
@@ -93,6 +111,10 @@
     "id": "q-006",
     "type": "ordre",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Distributeur : remets les étapes dans l'ordre.",
     "image": null,
@@ -110,6 +132,10 @@
     "id": "q-007",
     "type": "ordre",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Développement : remets les étapes dans l'ordre.",
     "image": null,
@@ -127,6 +153,10 @@
     "id": "q-008",
     "type": "ordre",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Feu de circulation : remets les couleurs dans l'ordre, en partant du rouge.",
     "image": null,
@@ -143,6 +173,10 @@
     "id": "q-009",
     "type": "ordre",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Clignotement : remets les instructions dans l'ordre.",
     "image": null,
@@ -160,6 +194,10 @@
     "id": "q-010",
     "type": "calcul",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "La variable `score` vaut 5. On exécute « ajouter 3 à score » deux fois. Que vaut `score` ?",
     "image": null,
@@ -173,6 +211,9 @@
     "id": "q-011",
     "type": "calcul",
     "niveau": "5e",
+    "categories": [
+      "Technologie"
+    ],
     "duree_s": null,
     "enonce": "« Répéter 4 fois : avancer de 25 cm ». Distance totale en cm ?",
     "image": null,
@@ -186,6 +227,9 @@
     "id": "q-012",
     "type": "calcul",
     "niveau": "5e",
+    "categories": [
+      "Technologie"
+    ],
     "duree_s": null,
     "enonce": "Un servo est à 0°. Il tourne de 45° trois fois de suite. Angle final en degrés ?",
     "image": null,
@@ -199,6 +243,9 @@
     "id": "q-013",
     "type": "calcul",
     "niveau": "4e",
+    "categories": [
+      "Technologie"
+    ],
     "duree_s": null,
     "enonce": "Une LED reste allumée 2 s puis éteinte 3 s, en boucle. Combien de cycles complets en 30 s ?",
     "image": null,
@@ -212,6 +259,10 @@
     "id": "q-014",
     "type": "blocs",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Quand le bouton est appuyé, allume la LED.",
     "image": null,
@@ -268,6 +319,10 @@
     "id": "q-015",
     "type": "blocs",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Tourne le servo à 90°, attends 2 secondes, puis ramène-le à 0°.",
     "image": null,
@@ -301,6 +356,10 @@
     "id": "q-016",
     "type": "blocs",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Fais clignoter la LED 5 fois (1 s allumée, 1 s éteinte).",
     "image": null,
@@ -368,6 +427,10 @@
     "id": "q-017",
     "type": "blocs",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Si le bouton est appuyé, servo à 90°, sinon servo à 0°.",
     "image": null,
@@ -410,6 +473,10 @@
     "id": "q-018",
     "type": "completer",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "La LED doit être allumée uniquement quand on appuie. Complète le programme.",
     "image": null,
@@ -433,6 +500,10 @@
     "id": "q-019",
     "type": "completer",
     "niveau": "4e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Complète pour allumer la LED.",
     "image": null,
@@ -456,6 +527,10 @@
     "id": "q-020",
     "type": "completer",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Complète pour attendre 2 secondes.",
     "image": null,
@@ -479,6 +554,10 @@
     "id": "q-021",
     "type": "completer",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Complète le programme : la LED doit clignoter 5 fois (allumée 0,5 s, puis éteinte 0,5 s).",
     "image": null,
@@ -549,6 +628,10 @@
     "id": "q-022",
     "type": "completer",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "La LED est branchée sur D4 et le bouton sur D7. Complète : quand on appuie sur le bouton, la LED s'allume ; sinon, elle s'éteint.",
     "image": null,
@@ -612,6 +695,10 @@
     "id": "q-023",
     "type": "completer",
     "niveau": "5e",
+    "categories": [
+      "Technologie",
+      "Programmation"
+    ],
     "duree_s": null,
     "enonce": "Le servomoteur est branché sur D6. Complète : il va à 0°, attend 2 s, puis va à 180°.",
     "image": null,

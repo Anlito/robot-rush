@@ -183,3 +183,21 @@ textarea { font: inherit; border: 1.5px solid var(--bordure-champ); border-radiu
 .actions-ref { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
 .actions-ref input { flex: 1; min-width: 240px; height: 40px; border: 1.5px solid var(--encre); border-radius: 10px; padding: 0 12px; }
 .etapes-ref { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+
+/* ----- Catégories des questions ----- */
+.cats-ligne { display: inline-flex; gap: 4px; margin-left: 8px; flex: none; }
+.libelle-q { flex: 1 1 auto; }
+.cat-ligne { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #EEEAE1; color: #5B5850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+.champ-categories { margin-top: 4px; }
+.puces-categories { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.puce-categorie { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 3px 4px 3px 10px; border-radius: 999px; background: #E8F0FE; color: #1E3A8A; border: 1px solid #BFD3F8; }
+.puce-categorie.inutilisee { background: var(--blanc); color: #5B5850; border-color: var(--bordure-champ); padding-right: 10px; }
+.gestion-categories .puce-categorie, #gestion-categories .puce-categorie { padding-right: 10px; }
+.retirer-categorie { border: none; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 4px; color: inherit; border-radius: 999px; }
+.retirer-categorie:hover { background: #BFD3F8; }
+.ajout-categorie { display: inline-flex; gap: 6px; align-items: center; }
+.vue-questions .ajout-categorie input, #gestion-categories input { height: 36px; width: 240px; border: 1.5px solid var(--bordure-champ); border-radius: 10px; padding: 0 12px; background: var(--blanc); }
+#gestion-categories { display: flex; flex-direction: column; gap: 12px; }
+.liste-categories-perso { display: flex; flex-direction: column; gap: 6px; }
+.ligne-categorie-perso { display: grid; grid-template-columns: 260px 110px auto; gap: 12px; align-items: center; justify-items: start; }
+select.filtre-categorie { height: 38px; border: 1.5px solid var(--bordure-champ); border-radius: 10px; padding: 0 10px; background: var(--blanc); font: inherit; }

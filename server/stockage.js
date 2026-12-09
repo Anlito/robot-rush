@@ -19,6 +19,8 @@ const JOURS_DE_SAUVEGARDE = 30;
 const FICHIERS = {
   questions: { nom: 'questions.json', defaut: () => lireJson(path.join(SEED, 'questions.json')) },
   parcours: { nom: 'parcours.json', defaut: () => lireJson(path.join(SEED, 'parcours.json')) },
+  // Catégories de questions créées par le professeur (celles de départ sont dans server/categories.js).
+  categories: { nom: 'categories.json', defaut: () => [] },
   config: { nom: 'config.json', defaut: () => ({ reglages: REGLAGES_DEFAUT, paires: PAIRES_DEFAUT, nbEquipes: 4, parcoursId: 'p-test' }) },
 };
 
@@ -75,7 +77,7 @@ function copieDeSecurite(cle, fichier) {
 function sauver(cle, valeur) {
   fs.mkdirSync(DOSSIER, { recursive: true });
   const fichier = path.join(DOSSIER, FICHIERS[cle].nom);
-  if (cle !== 'config') copieDeSecurite(cle, fichier);
+  if (cle !== 'config' && cle !== 'categories') copieDeSecurite(cle, fichier);
   // Écriture atomique : un fichier temporaire puis renommage.
   const tmp = `${fichier}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(valeur, null, 2), 'utf8');

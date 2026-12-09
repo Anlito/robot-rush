@@ -96,6 +96,15 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Vérifications : `npm test`, onglet testé dans le navigateur (copie, téléchargement, import, affichage téléphone).
 - Correctif après la mise en ligne : le `Dockerfile` copie maintenant ces deux fichiers dans l'image (sans eux, `/ia/…` répondait 404 sur Coolify). Un test vérifie que le `Dockerfile` les contient.
 
+### Catégories des questions — 9 décembre 2026
+
+- Chaque question peut avoir une ou plusieurs catégories (6 au plus) : les matières du collège (Français, Mathématiques, Histoire-géographie, EMC, langues, SVT, Physique-chimie, Technologie, Éducation musicale, Arts plastiques, EPS…) et des thèmes (Programmation, Numérique et informatique, Internet et réseaux, Réseaux sociaux et médias, Culture générale, Développement durable, Santé et sécurité, Orientation et métiers). Liste de départ dans `server/categories.js`.
+- Le professeur crée ses propres catégories en tapant un nouveau nom sous la question, ou dans « Gérer les catégories » (renommer, supprimer). Elles sont gardées dans `data/categories.json`. Les noms sont harmonisés (« maths » devient « Mathématiques »).
+- Onglet Questions : menu « Catégorie » dans les filtres (avec « Sans catégorie »), étiquettes dans la liste, recherche qui tient compte des catégories. Onglet Parcours : même menu dans la banque, pour composer un parcours par matière.
+- Compatibilité : les anciennes questions et les anciens fichiers JSON sans catégorie s'importent comme avant (« Sans catégorie »). Une catégorie inconnue venue d'un fichier est créée ; l'export emporte les catégories créées par le professeur.
+- IA : `MODELE-QUESTIONS-IA.md` demande à l'IA de remplir `categories` avec les noms de la liste ; le fichier exemple et les questions de test (`seed/`) ont leurs catégories.
+- Vérifications : `npm test` (nouveau `test/categories.test.js`), espace professeur testé dans le navigateur (ajout, création, filtre, gestion, banque du parcours).
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -266,8 +275,8 @@ Pour une autre variante (ex. clignoter en commençant éteint), ajouter une séq
 | Onglet | Contenu |
 |---|---|
 | **Partie** | parcours, nombre d'équipes, réglages, obstacles → solutions (« Modifier »), codes, élèves (déplacer, signaler, retirer), Démarrer / Pause / Arrêter, adresse et QR code |
-| **Questions** | liste avec recherche et filtres (type, niveau) ; éditeur des 5 types ; image ; aperçu élève (la réponse est validée par le serveur, comme en partie) ; dupliquer, supprimer |
-| **Parcours** | liste des parcours ; nom, ordre aléatoire ou fixe, durée et longueur de piste propres au parcours ; questions à ajouter depuis la banque, à réordonner (poignée ⠿ ou flèches) ; « Choisir pour la partie » ; exporter ce parcours |
+| **Questions** | liste avec recherche et filtres (type, niveau, catégorie) ; catégories de chaque question (matières, thèmes, et celles créées par le professeur via « Gérer les catégories ») ; éditeur des 5 types ; image ; aperçu élève (la réponse est validée par le serveur, comme en partie) ; dupliquer, supprimer |
+| **Parcours** | liste des parcours ; nom, ordre aléatoire ou fixe, durée et longueur de piste propres au parcours ; questions à ajouter depuis la banque (recherche et filtre par catégorie), à réordonner (poignée ⠿ ou flèches) ; « Choisir pour la partie » ; exporter ce parcours |
 
 - **Sauvegarde automatique** : chaque modification est enregistrée dans `data/` dès que l'on arrête de taper.
   Une question incomplète est gardée, marquée « ! », et n'est pas posée aux élèves tant qu'elle n'est pas complète.
@@ -282,6 +291,7 @@ Pour une autre variante (ex. clignoter en commençant éteint), ajouter une séq
 
 - `data/questions.json`, `data/parcours.json`, `data/config.json` : créés au premier lancement à partir de `seed/`
   (les 20 questions de test du brief et le parcours « Test »).
+- `data/categories.json` : catégories de questions créées par le professeur (celles de départ sont dans `server/categories.js`).
 - `data/images/` : images des questions ; `data/sauvegardes/` : une copie de sécurité par jour, gardée 30 jours.
 - Un fichier abîmé (modifié à la main, coupure de courant) est mis de côté au démarrage au lieu de bloquer le jeu.
 - Aucune donnée d'élève n'est écrite sur le disque : les pseudos restent en mémoire le temps de la partie.
@@ -296,6 +306,7 @@ server/
   blocs.js       programmes Blockly : lecture, normalisation, comparaison (repris du projet céréales)
   constantes.js  équipes, réglages par défaut, paires obstacle / solution
   banque.js      banque de questions et parcours : nettoyage, création, export / import
+  categories.js  catégories des questions : liste de départ, catégories du professeur, harmonisation des noms
   paires.js      paires obstacle / solution (formes déduites du genre)
   images.js      images des questions (type vérifié sur le contenu)
   stockage.js    fichiers JSON, copies de sécurité

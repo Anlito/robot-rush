@@ -42,6 +42,7 @@
 
   let filtreType = 'tous';
   let filtreNiveau = '';
+  let filtreCategorie = '';    // '' = toutes, '-' = sans catégorie
   let recherche = '';
   let brouillon = null;        // question en cours d'édition
   let textesSequences = [];    // séquences de blocs en clair (affichage)
@@ -64,6 +65,7 @@
     const r = recherche.toLowerCase();
     return b.questions.filter((q) => (filtreType === 'tous' || q.type === filtreType)
       && (!filtreNiveau || q.niveau === filtreNiveau)
+      && Admin.correspondCategorie(q, filtreCategorie)
       && (!r || Admin.texteRecherche(q).includes(r)));
   }
 
@@ -74,7 +76,9 @@
       <button type="button" class="puce-filtre ${filtreType === 'tous' ? 'actif' : ''}" data-filtre="tous">Tous · ${b.questions.length}</button>
       ${TYPES.map(([t]) => `<button type="button" class="puce-filtre ${filtreType === t ? 'actif' : ''}" data-filtre="${t}">${COURT[t]} ${compte(t)}</button>`).join('')}
       <select class="puce-filtre" id="filtre-niveau" aria-label="Filtrer par niveau"><option value="">Niveau ▾</option>
-        ${b.niveaux.map((n) => `<option value="${n}" ${filtreNiveau === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+        ${b.niveaux.map((n) => `<option value="${n}" ${filtreNiveau === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <select class="puce-filtre ${filtreCategorie ? 'actif' : ''}" id="filtre-categorie" aria-label="Filtrer par catégorie">${Admin.optionsCategories(filtreCategorie)}</select>
+      <button type="button" class="lien-bouton lien-petit" data-gerer-categories>Gérer les catégories</button>`;
   }
 
   function rendreListe() {
@@ -83,10 +87,17 @@
       <button type="button" class="ligne-q ${brouillon && brouillon.id === q.id ? 'choisie' : ''}" data-q="${esc(q.id)}" role="option" aria-selected="${brouillon && brouillon.id === q.id}">
         <span class="num mono">${esc(numero(q.id))}</span>
         <span class="badge-type">${COURT[q.type] || '?'}</span>
-        <span class="texte-q">${q.probleme ? `<span class="pastille-pb" title="Incomplète : ${esc(q.probleme)}">!</span>` : ''}${q.bonus ? `<span class="etoile-bonus" title="Question bonus : +${q.bonus} case(s)">★${q.bonus}</span>` : ''}${Admin.libelleQuestion(q)}</span>
+        <span class="texte-q">${q.probleme ? `<span class="pastille-pb" title="Incomplète : ${esc(q.probleme)}">!</span>` : ''}${q.bonus ? `<span class="etoile-bonus" title="Question bonus : +${q.bonus} case(s)">★${q.bonus}</span>` : ''}${Admin.libelleQuestion(q)}${puceCategories(q)}</span>
         <span class="gris">${esc(q.niveau || '')}</span>
         <span class="mono gris duree">${q.duree_s || dureeDefaut(q.type)} s</span>
       </button>`).join('') || '<p class="vide-liste">Aucune question ne correspond.</p>';
+  }
+
+  // Catégories en petites étiquettes dans la liste (la première, puis « +n »).
+  function puceCategories(q) {
+    const c = q.categories || [];
+    if (!c.length) return '';
+    return `<span class="cats-ligne" title="${esc(c.join(', '))}">${c.slice(0, 1).map((n) => `<span class="cat-ligne">${esc(n)}</span>`).join('')}${c.length > 1 ? `<span class="cat-ligne">+${c.length - 1}</span>` : ''}</span>`;
   }
 
   // ---------- Éditeur ----------
@@ -104,7 +115,8 @@
   }
 
   function nouvelle() {
-    brouillon = { id: null, type: filtreType !== 'tous' ? filtreType : 'qcm', niveau: filtreNiveau || '5e', titre: '', enonce: '', image: null, duree_s: null, explication: '', donnees: null };
+    brouillon = { id: null, type: filtreType !== 'tous' ? filtreType : 'qcm', niveau: filtreNiveau || '5e',
+      categories: filtreCategorie && filtreCategorie !== '-' ? [filtreCategorie] : [], titre: '', enonce: '', image: null, duree_s: null, explication: '', donnees: null };
     brouillon.donnees = DEFAUTS[brouillon.type]();
     textesSequences = [];
     texteDepart = '';
@@ -164,8 +176,98 @@
           value="${q.duree_s ?? ''}" placeholder="${dureeDefaut(q.type)}"><span>s</span></span></div>
         <div class="champ"><label for="champ-explication">Explication après réponse (option)</label>
           <input id="champ-explication" data-champ="explication" maxlength="400" value="${esc(q.explication || '')}" placeholder="Affichée à l'élève après sa réponse"></div>
-      </div>`;
+      </div>
+      <div class="champ champ-categories" id="champ-categories">${htmlCategories(q)}</div>`;
     rendreStatut();
+  }
+
+  function htmlCategories(q) {
+    const choisies = q.categories || [];
+    const proposees = (Admin.banque.categories || []).map((c) => c.nom).filter((n) => !choisies.includes(n));
+    return `<label for="saisie-categorie">Catégories <span class="gris">(matières ou thèmes, plusieurs possibles · pour retrouver la question)</span></label>
+      <div class="puces-categories">
+        ${choisies.map((n, i) => `<span class="puce-categorie">${esc(n)}<button type="button" class="retirer-categorie" data-retirer-categorie="${i}" aria-label="Retirer la catégorie ${esc(n)}">×</button></span>`).join('')}
+        ${choisies.length < 6 ? `<span class="ajout-categorie"><input id="saisie-categorie" data-categorie-saisie list="liste-categories" maxlength="40" placeholder="${choisies.length ? 'Autre catégorie…' : 'ex. Technologie, Culture générale…'}" autocomplete="off">
+          <button class="btn btn-petit" type="button" data-ajouter-categorie>Ajouter</button></span>` : '<span class="aide">6 catégories au plus.</span>'}
+      </div>
+      <datalist id="liste-categories">${proposees.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <span class="aide">Choisir dans la liste, ou taper un nouveau nom pour créer une catégorie.</span>`;
+  }
+
+  function rendreCategories() {
+    const c = el('#champ-categories');
+    if (c) c.innerHTML = htmlCategories(brouillon);
+  }
+
+  // Ajoute la catégorie tapée : le serveur donne son nom officiel (« maths » → « Mathématiques ») et crée les nouvelles.
+  async function ajouterCategorie() {
+    const saisie = el('#saisie-categorie');
+    const nom = saisie ? saisie.value.trim() : '';
+    if (!nom || !brouillon) return;
+    const r = await Admin.envoyer('categorie:ajouter', { nom });
+    if (!r.ok) { Admin.bandeau(r.erreur, true); return; }
+    brouillon.categories = brouillon.categories || [];
+    if (!brouillon.categories.includes(r.categorie)) brouillon.categories.push(r.categorie);
+    if (r.creee) Admin.bandeau(`Nouvelle catégorie créée : ${r.categorie}.`);
+    rendreCategories();
+    el('#saisie-categorie')?.focus();
+    modification({ delai: 200 });
+  }
+
+  let rendreGestion = null;    // fenêtre « Gérer les catégories » ouverte : redessinée à chaque nouvelle banque
+  // Fenêtre « Gérer les catégories » : renommer ou supprimer les catégories créées par le professeur.
+  function gererCategories() {
+    const m = Admin.modale({ titre: 'Catégories des questions', large: true, contenu: '<div id="gestion-categories"></div>' });
+    function rendre() {
+      const cats = Admin.banque.categories || [];
+      const perso = cats.filter((c) => c.perso);
+      const ligne = (c) => `<span class="puce-categorie ${c.nb ? '' : 'inutilisee'}">${esc(c.nom)} <span class="gris">${c.nb}</span></span>`;
+      m.querySelector('#gestion-categories').innerHTML = `
+        <p class="aide">Le nombre indique combien de questions ont cette catégorie. Pour en ajouter une à une question :
+          champ « Catégories » sous la question. Une nouvelle catégorie se crée ici ou en tapant son nom dans ce champ.</p>
+        <div class="ajout-categorie"><input id="nouvelle-categorie" maxlength="40" placeholder="Nom de la nouvelle catégorie" autocomplete="off">
+          <button class="btn btn-primaire btn-petit" type="button" data-creer-categorie>Créer</button></div>
+        <b>Vos catégories</b>
+        ${perso.length ? `<div class="liste-categories-perso">${perso.map((c) => `<div class="ligne-categorie-perso">
+            <input value="${esc(c.nom)}" maxlength="40" data-renommer-categorie="${esc(c.nom)}" aria-label="Nom de la catégorie ${esc(c.nom)}">
+            <span class="gris">${c.nb} question${c.nb > 1 ? 's' : ''}</span>
+            <button class="lien-bouton danger" type="button" data-supprimer-categorie="${esc(c.nom)}">Supprimer</button></div>`).join('')}</div>`
+          : '<p class="aide">Aucune pour l\'instant.</p>'}
+        <b>Catégories de départ</b> <span class="aide">(toujours disponibles)</span>
+        <div class="puces-categories">${cats.filter((c) => !c.perso).map(ligne).join('')}</div>`;
+    }
+    rendre();
+    rendreGestion = rendre;
+    m.addEventListener('click', async (ev) => {
+      if (ev.target.closest('[data-creer-categorie]')) {
+        const champ = m.querySelector('#nouvelle-categorie');
+        if (!champ.value.trim()) return;
+        const r = await Admin.action('categorie:ajouter', { nom: champ.value }, (x) => (x.creee ? `Catégorie créée : ${x.categorie}.` : `« ${x.categorie} » existe déjà.`));
+      }
+      const sup = ev.target.closest('[data-supprimer-categorie]');
+      if (sup) {
+        const nom = sup.dataset.supprimerCategorie;
+        const c = (Admin.banque.categories || []).find((x) => x.nom === nom);
+        if (c && c.nb && !confirm(`Supprimer la catégorie « ${nom} » ? Elle sera retirée de ${c.nb} question(s) (les questions sont gardées).`)) return;
+        const r = await Admin.action('categorie:supprimer', { nom }, `Catégorie « ${nom} » supprimée.`);
+        if (r.ok) {
+          if (brouillon && brouillon.categories) { brouillon.categories = brouillon.categories.filter((x) => x !== nom); rendreCategories(); }
+        }
+      }
+    });
+    m.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' && ev.target.id === 'nouvelle-categorie') { ev.preventDefault(); m.querySelector('[data-creer-categorie]').click(); }
+      if (ev.key === 'Enter' && ev.target.dataset.renommerCategorie) { ev.preventDefault(); ev.target.blur(); }
+    });
+    m.addEventListener('change', async (ev) => {
+      const ancien = ev.target.dataset.renommerCategorie;
+      if (!ancien || ev.target.value.trim() === ancien) return;
+      const r = await Admin.action('categorie:renommer', { ancien, nouveau: ev.target.value }, (x) => `Catégorie renommée : ${x.categorie}.`);
+      if (r.ok && brouillon && brouillon.categories) {
+        brouillon.categories = [...new Set(brouillon.categories.map((x) => (x === ancien ? r.categorie : x)))];
+        rendreCategories();
+      }
+    });
   }
 
   function blocType(q) {
@@ -389,6 +491,9 @@
     const c = (sel) => ev.target.closest(sel);
     if (c('[data-nouvelle]')) { nouvelle(); return; }
     if (!brouillon) return;
+    if (c('[data-ajouter-categorie]')) { ajouterCategorie(); return; }
+    const retCat = c('[data-retirer-categorie]');
+    if (retCat) { brouillon.categories.splice(Number(retCat.dataset.retirerCategorie), 1); rendreCategories(); modification({ delai: 200 }); return; }
     const d = brouillon.donnees;
     const b = c('[data-type]');
     if (b && b.dataset.type !== brouillon.type) {
@@ -480,6 +585,7 @@
     if (c('[data-apercu]')) apercu();
   });
   zone.addEventListener('keydown', (ev) => {
+    if (ev.target.id === 'saisie-categorie' && ev.key === 'Enter') { ev.preventDefault(); ajouterCategorie(); return; }
     if (ev.target.id === 'depot-image' && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (!brouillon.image) el('#fichier-image').click(); }
   });
 
@@ -667,11 +773,13 @@
   el('#btn-nouvelle-q').addEventListener('click', async () => { await enregistrer(); nouvelle(); });
   el('#recherche-q').addEventListener('input', (ev) => { recherche = ev.target.value.trim(); rendreListe(); });
   el('#filtres-q').addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-gerer-categories]')) { gererCategories(); return; }
     const f = ev.target.closest('[data-filtre]');
     if (f) { filtreType = f.dataset.filtre; rendreFiltres(); rendreListe(); }
   });
   el('#filtres-q').addEventListener('change', (ev) => {
     if (ev.target.id === 'filtre-niveau') { filtreNiveau = ev.target.value; rendreListe(); }
+    if (ev.target.id === 'filtre-categorie') { filtreCategorie = ev.target.value; rendreFiltres(); rendreListe(); }
   });
 
   // Une modification non enregistrée part avant de quitter l'onglet ou la page.
@@ -681,6 +789,9 @@
   Admin.surBanque((b) => {
     rendreFiltres();
     rendreListe();
+    if (rendreGestion) { if (el('#gestion-categories') && !el('#gestion-categories').contains(document.activeElement)) rendreGestion(); else if (!el('#gestion-categories')) rendreGestion = null; }
+    const dl = el('#liste-categories');
+    if (dl && brouillon) dl.innerHTML = (b.categories || []).map((c) => c.nom).filter((n) => !(brouillon.categories || []).includes(n)).map((n) => `<option value="${esc(n)}">`).join('');
     if (!brouillon) { rendreEditeur(); return; }
     if (brouillon.id && !b.questions.some((q) => q.id === brouillon.id)) {
       // Supprimée (par exemple depuis une autre fenêtre).

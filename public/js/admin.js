@@ -63,7 +63,21 @@
       return `<span class="libelle-q">${q.titre ? `<b>${RR.esc(q.titre)}</b> <span class="gris">· ${enonce}</span>` : enonce}</span>`;
     },
     /** Texte cherché par la recherche des listes. */
-    texteRecherche: (q) => `${q.id} ${q.titre || ''} ${q.enonce} ${JSON.stringify(q.donnees)}`.toLowerCase(),
+    texteRecherche: (q) => `${q.id} ${q.titre || ''} ${(q.categories || []).join(' ')} ${q.enonce} ${JSON.stringify(q.donnees)}`.toLowerCase(),
+    /** Filtre par catégorie : '' = toutes, '-' = sans catégorie, sinon le nom de la catégorie. */
+    correspondCategorie: (q, filtre) => !filtre || (filtre === '-' ? !(q.categories || []).length : (q.categories || []).includes(filtre)),
+    /** Options d'un menu « Catégorie » : les catégories utilisées d'abord (avec leur nombre), puis les autres. */
+    optionsCategories(choisie, libelleTous = 'Catégorie ▾') {
+      const cats = (Admin.banque && Admin.banque.categories) || [];
+      const sans = Admin.banque ? Admin.banque.questions.filter((q) => !(q.categories || []).length).length : 0;
+      const opt = (v, t) => `<option value="${RR.esc(v)}" ${choisie === v ? 'selected' : ''}>${RR.esc(t)}</option>`;
+      const utilisees = cats.filter((c) => c.nb);
+      const autres = cats.filter((c) => !c.nb);
+      return opt('', libelleTous)
+        + (utilisees.length ? `<optgroup label="Utilisées">${utilisees.map((c) => opt(c.nom, `${c.nom} · ${c.nb}`)).join('')}</optgroup>` : '')
+        + (autres.length ? `<optgroup label="Pas encore utilisées">${autres.map((c) => opt(c.nom, c.nom)).join('')}</optgroup>` : '')
+        + opt('-', `Sans catégorie · ${sans}`);
+    },
 
     /** Fenêtre modale. contenu : HTML ; renvoie l'élément (fermer avec Admin.fermerModale()). */
     modale({ titre, contenu, large = false, plein = false, fermer }) {

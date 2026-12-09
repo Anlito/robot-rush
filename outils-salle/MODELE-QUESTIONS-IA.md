@@ -34,6 +34,8 @@ l'espace professeur, avec sa propre image.
 
 Tu crées des questions pour **Robot Rush**, un jeu de course en équipes utilisé en classe de technologie au collège
 (programmation par blocs d'une carte type Arduino : LED, bouton, servomoteur, variables, conditions, boucles).
+Si la demande porte sur une autre matière ou un autre thème (français, histoire, culture générale…), adapte les
+questions à cette matière : le format reste le même.
 Réponds **uniquement** avec un fichier JSON valide, dans un seul bloc de code, au format décrit ci-dessous.
 Pas de commentaire dans le JSON. Textes en français, adaptés au niveau demandé, courts et sans ambiguïté :
 une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répondre.
@@ -54,7 +56,7 @@ une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répo
 - **Respecter les limites** du format (nombres de choix, de paires, de trous, longueurs de texte) : une question
   hors limites est refusée ou marquée « ! » à l'import.
 - **Vérifier avant d'envoyer** : chaque calcul refait, chaque `bonne` et `categorie` comptée depuis 0, chaque
-  programme `blocs` relu bloc par bloc, chaque `id` de parcours présent dans les questions, JSON valide
+  programme `blocs` relu bloc par bloc, chaque question avec au moins une catégorie de la liste, chaque `id` de parcours présent dans les questions, JSON valide
   (guillemets droits, pas de virgule finale).
 
 ### Structure du fichier
@@ -70,6 +72,7 @@ une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répo
 | `id` | identifiant au choix, unique dans le fichier : `"q-1"`, `"q-2"`… (le jeu renumérote à l'import) |
 | `type` | `"qcm"`, `"vraifaux"`, `"courte"`, `"estimation"`, `"tri"`, `"ordre"`, `"calcul"`, `"blocs"`, `"completer"` ou `"relier"` (le type `"zone"`, image à cliquer, se crée seulement dans l'espace professeur car il faut une image) |
 | `niveau` | `"5e"`, `"4e"`, `"3e"`, `"SEGPA"` ou `"autre"` |
+| `categories` | 1 à 3 catégories (matière ou thème), choisies dans la liste ci-dessous, écrites exactement ainsi : `["Technologie", "Programmation"]`. Sert au professeur pour retrouver et filtrer ses questions. À ne pas confondre avec les `categories` du type `tri`, qui sont dans `donnees` |
 | `titre` | 80 caractères au plus, vu seulement par le professeur, pour retrouver la question (ex. « LED : si / sinon ») |
 | `enonce` | 600 caractères au plus ; un mot entre accents graves, comme `` `score` ``, s'affiche comme du code |
 | `explication` | 400 caractères au plus, affichée après la réponse (pourquoi c'est juste) |
@@ -77,6 +80,19 @@ une seule bonne réponse possible. Vérifie chaque bonne réponse avant de répo
 | `image` | `null` |
 | `bonus` | `0` (question normale) ou `1` à `5` : question plus difficile, l'équipe avance tout de suite de ce nombre de cases en plus de son action |
 | `donnees` | selon le type, voir ci-dessous |
+
+### Catégories des questions
+
+Choisir dans cette liste (même écriture, accents compris) :
+
+- Matières : `Français`, `Mathématiques`, `Histoire-géographie`, `EMC`, `Anglais`, `Espagnol`, `Allemand`,
+  `Italien`, `Latin et grec`, `SVT`, `Physique-chimie`, `Technologie`, `Éducation musicale`, `Arts plastiques`, `EPS`.
+- Thèmes : `Programmation`, `Numérique et informatique`, `Internet et réseaux`, `Réseaux sociaux et médias`,
+  `Culture générale`, `Développement durable`, `Santé et sécurité`, `Orientation et métiers`.
+
+Une question peut en avoir plusieurs (par exemple `["Technologie", "Programmation"]` pour un programme Arduino,
+`["Mathématiques", "Programmation"]` pour un calcul dans un programme). Si le professeur demande une autre catégorie
+(par exemple « Robotique »), l'écrire telle quelle : elle sera créée à l'import.
 
 ### `donnees` selon le type
 
@@ -226,33 +242,33 @@ ajouter une seconde séquence seulement pour une vraie variante (par exemple com
   "format": "robot-rush",
   "version": 1,
   "questions": [
-    { "id": "q-1", "type": "qcm", "niveau": "5e", "titre": "Rôle de loop()", "image": null, "duree_s": null,
+    { "id": "q-1", "type": "qcm", "niveau": "5e", "categories": ["Technologie", "Programmation"], "titre": "Rôle de loop()", "image": null, "duree_s": null,
       "enonce": "Dans un programme Arduino, quelle partie se répète sans fin ?",
       "explication": "setup() s'exécute une fois au démarrage, loop() se répète sans fin.",
       "donnees": { "choix": ["setup()", "loop()", "main()", "start()"], "bonne": 1 } },
-    { "id": "q-2", "type": "ordre", "niveau": "5e", "titre": "Clignotement : ordre", "image": null, "duree_s": null,
+    { "id": "q-2", "type": "ordre", "niveau": "5e", "categories": ["Technologie", "Programmation"], "titre": "Clignotement : ordre", "image": null, "duree_s": null,
       "enonce": "Remets les étapes dans l'ordre pour faire clignoter la LED une fois.",
       "explication": "On allume, on attend, on éteint, on attend.",
       "donnees": { "elements": ["Allumer la LED", "Attendre 1 seconde", "Éteindre la LED", "Attendre 1 seconde"] } },
-    { "id": "q-3", "type": "calcul", "niveau": "5e", "titre": "Durée d'un clignotement", "image": null, "duree_s": null,
+    { "id": "q-3", "type": "calcul", "niveau": "5e", "categories": ["Technologie", "Mathématiques"], "titre": "Durée d'un clignotement", "image": null, "duree_s": null,
       "enonce": "La LED reste allumée 0,5 s puis éteinte 0,5 s, et cela 4 fois. Combien de secondes en tout ?",
       "explication": "(0,5 + 0,5) × 4 = 4 secondes.",
       "donnees": { "reponse": 4, "unite": "s" } },
-    { "id": "q-4", "type": "completer", "niveau": "5e", "titre": "Si / sinon (texte)", "image": null, "duree_s": null,
+    { "id": "q-4", "type": "completer", "niveau": "5e", "categories": ["Technologie", "Programmation"], "titre": "Si / sinon (texte)", "image": null, "duree_s": null,
       "enonce": "Complète : la LED s'allume quand on appuie sur le bouton, sinon elle s'éteint.",
       "explication": "Condition : bouton appuyé. Sinon : on éteint la LED.",
       "donnees": { "version": "texte", "mode": "liste",
         "texte": "si ___ alors\n    allumer la LED\nsinon\n    ___",
         "trous": [ { "bonne": "bouton appuyé", "distracteurs": ["bouton relâché", "LED allumée"] },
                    { "bonne": "éteindre la LED", "distracteurs": ["allumer la LED", "attendre 1 s"] } ] } },
-    { "id": "q-5", "type": "blocs", "niveau": "5e", "titre": "Clignoter 3 fois (blocs)", "image": null, "duree_s": null,
+    { "id": "q-5", "type": "blocs", "niveau": "5e", "categories": ["Technologie", "Programmation"], "titre": "Clignoter 3 fois (blocs)", "image": null, "duree_s": null,
       "enonce": "Assemble un programme qui fait clignoter la LED 3 fois (1 s allumée, 1 s éteinte).",
       "explication": "Répéter 3 fois : allumer, attendre 1 s, éteindre, attendre 1 s.",
       "donnees": { "blocs": ["led_etat", "attendre", "repeter"], "broches": false,
         "sequences": [ [ { "bloc": "repeter", "fois": 3, "faire": [
           { "bloc": "led_etat", "etat": 1 }, { "bloc": "attendre", "duree": 1 },
           { "bloc": "led_etat", "etat": 0 }, { "bloc": "attendre", "duree": 1 } ] } ] ] } },
-    { "id": "q-6", "type": "completer", "niveau": "4e", "titre": "Bouton D7, LED D4 (blocs à compléter)", "image": null, "duree_s": null,
+    { "id": "q-6", "type": "completer", "niveau": "4e", "categories": ["Technologie", "Programmation"], "titre": "Bouton D7, LED D4 (blocs à compléter)", "image": null, "duree_s": null,
       "enonce": "La LED est branchée sur D4 et le bouton sur D7. Complète : la LED s'allume quand on appuie, sinon elle s'éteint.",
       "explication": "Condition : état du bouton (D7). Alors LED (D4) à HAUT, sinon LED (D4) à BAS.",
       "donnees": { "version": "blocs", "blocs": ["bouton_etat", "valeur_haut_bas", "comparaison"], "broches": true,
@@ -262,24 +278,24 @@ ajouter une seconde séquence seulement pour une vraie variante (par exemple com
         "depart": [ { "bloc": "si_sinon", "condition": null,
           "alors": [ { "bloc": "led_etat", "etat": 1, "broche": "?" } ],
           "sinon": [ { "bloc": "led_etat", "etat": "?", "broche": "D4" } ] } ] } },
-    { "id": "q-7", "type": "relier", "niveau": "5e", "titre": "Capteurs et actionneurs", "image": null, "duree_s": 45, "bonus": 2,
+    { "id": "q-7", "type": "relier", "niveau": "5e", "categories": ["Technologie"], "titre": "Capteurs et actionneurs", "image": null, "duree_s": 45, "bonus": 2,
       "enonce": "Relie chaque composant à son rôle.",
       "explication": "Le bouton est un capteur (il informe), la LED et le servomoteur sont des actionneurs (ils agissent).",
       "donnees": { "paires": [ { "gauche": "Bouton poussoir", "droite": "capteur" }, { "gauche": "LED", "droite": "actionneur lumineux" },
         { "gauche": "Servomoteur", "droite": "actionneur de mouvement" }, { "gauche": "Arduino", "droite": "carte programmable" } ] } },
-    { "id": "q-8", "type": "vraifaux", "niveau": "5e", "titre": "setup() se répète ?", "image": null, "duree_s": null,
+    { "id": "q-8", "type": "vraifaux", "niveau": "5e", "categories": ["Technologie", "Programmation"], "titre": "setup() se répète ?", "image": null, "duree_s": null,
       "enonce": "La partie setup() d'un programme Arduino se répète sans fin.",
       "explication": "Faux : setup() s'exécute une seule fois au démarrage ; c'est loop() qui se répète.",
       "donnees": { "reponse": false } },
-    { "id": "q-9", "type": "courte", "niveau": "5e", "titre": "Nom du moteur qui tourne d'un angle", "image": null, "duree_s": null,
+    { "id": "q-9", "type": "courte", "niveau": "5e", "categories": ["Technologie"], "titre": "Nom du moteur qui tourne d'un angle", "image": null, "duree_s": null,
       "enonce": "Comment s'appelle le moteur que l'on peut placer à un angle précis, de 0 à 180° ?",
       "explication": "Le servomoteur se place à l'angle demandé, contrairement à un moteur classique qui tourne en continu.",
       "donnees": { "reponses": ["servomoteur", "servo-moteur", "servo"] } },
-    { "id": "q-10", "type": "estimation", "niveau": "4e", "titre": "Angle du servo au milieu", "image": null, "duree_s": null,
+    { "id": "q-10", "type": "estimation", "niveau": "4e", "categories": ["Technologie"], "titre": "Angle du servo au milieu", "image": null, "duree_s": null,
       "enonce": "Le servomoteur va de 0° à 180°. À quel angle faut-il le placer pour qu'il soit au milieu ?",
       "explication": "Le milieu de 0° à 180° est 90°.",
       "donnees": { "reponse": 90, "tolerance": 10, "min": 0, "max": 180, "pas": 5, "unite": "°" } },
-    { "id": "q-11", "type": "tri", "niveau": "5e", "titre": "Capteur ou actionneur ?", "image": null, "duree_s": null, "bonus": 1,
+    { "id": "q-11", "type": "tri", "niveau": "5e", "categories": ["Technologie"], "titre": "Capteur ou actionneur ?", "image": null, "duree_s": null, "bonus": 1,
       "enonce": "Range chaque composant : capteur (il informe la carte) ou actionneur (il agit).",
       "explication": "Le bouton et le capteur de lumière informent la carte ; la LED, le buzzer et le servomoteur agissent.",
       "donnees": { "categories": ["Capteur", "Actionneur"],
