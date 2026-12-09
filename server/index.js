@@ -165,6 +165,12 @@ app.use('/images', express.static(stockage.DOSSIER_IMAGES, {
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" });
   },
 }));
+// Consigne et fichier exemple pour faire créer des questions par une IA (onglet « Créer avec une IA »).
+const FICHIERS_IA = new Set(['MODELE-QUESTIONS-IA.md', 'exemple-questions-robot-rush.json']);
+app.get('/ia/:fichier', (req, res) => {
+  if (!FICHIERS_IA.has(req.params.fichier)) return res.status(404).end();
+  res.set('Cache-Control', 'no-cache').sendFile(path.join(__dirname, '..', 'outils-salle', req.params.fichier));
+});
 // Pages, styles et scripts : toujours revérifiés (une mise à jour du jeu est vue tout de suite).
 // Polices et images : gardées en cache par les navigateurs.
 app.use(express.static(PUBLIC, {
