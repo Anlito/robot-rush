@@ -43,6 +43,7 @@ let port = CONFIG_SERVEUR.port; // peut changer si le port est déjà pris
 const banque = new Banque({
   questions: stockage.charger('questions'),
   parcours: stockage.charger('parcours'),
+  categories: stockage.charger('categories'),
   sauver: stockage.sauver,
   images: {
     versDataUri: (chemin) => images.versDataUri(stockage.DOSSIER_IMAGES, chemin),
@@ -467,6 +468,9 @@ io.on('connection', (socket) => {
     modif('question:enregistrer', ({ question }) => banque.enregistrerQuestion(question));
     modif('question:dupliquer', ({ id }) => banque.dupliquerQuestion(id));
     modif('question:supprimer', ({ id }) => banque.supprimerQuestion(id));
+    modif('categorie:ajouter', ({ nom }) => banque.ajouterCategorie(nom));
+    modif('categorie:renommer', ({ ancien, nouveau }) => banque.renommerCategorie(String(ancien), nouveau));
+    modif('categorie:supprimer', ({ nom }) => banque.supprimerCategorie(String(nom)));
     modif('parcours:enregistrer', ({ parcours }) => banque.enregistrerParcours(parcours));
     modif('parcours:dupliquer', ({ id }) => banque.dupliquerParcours(id));
     modif('parcours:supprimer', ({ id }) => {

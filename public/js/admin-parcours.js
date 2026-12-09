@@ -12,6 +12,7 @@
   let choisi = null;      // id du parcours affiché
   let brouillon = null;   // copie modifiable
   let recherche = '';
+  let filtreCategorie = '';
   let minuterie = null;
   let enCours = null;
   let modifie = false;
@@ -98,7 +99,9 @@
     if (!brouillon) { el('#lignes-banque-p').innerHTML = ''; return; }
     const r = recherche.toLowerCase();
     const dans = new Set(brouillon.questions);
-    const liste = Admin.banque.questions.filter((q) => !r || Admin.texteRecherche(q).includes(r));
+    const sel = el('#filtre-categorie-p');
+    if (sel) sel.innerHTML = Admin.optionsCategories(filtreCategorie, 'Toutes les catégories');
+    const liste = Admin.banque.questions.filter((q) => (!r || Admin.texteRecherche(q).includes(r)) && Admin.correspondCategorie(q, filtreCategorie));
     el('#lignes-banque-p').innerHTML = liste.map((q) => `
       <div class="ligne-banque ${dans.has(q.id) ? 'deja' : ''}">
         <span class="badge-type">${COURT[q.type]}</span>
@@ -230,6 +233,7 @@
     modification({ delai: 300 });
   });
   el('#recherche-banque-p').addEventListener('input', (ev) => { recherche = ev.target.value.trim(); rendreBanque(); });
+  el('#filtre-categorie-p').addEventListener('change', (ev) => { filtreCategorie = ev.target.value; rendreBanque(); });
   el('#cartes-p').addEventListener('click', async (ev) => {
     const c = ev.target.closest('[data-p]');
     if (!c) return;

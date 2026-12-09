@@ -7,6 +7,7 @@
 const { TYPES, lireNombre } = require('./types');
 const blocs = require('./blocs');
 const { BORNES_REGLAGES } = require('./constantes');
+const { Categories, lireCategories } = require('./categories');
 
 class ErreurBanque extends Error {}
 const erreur = (m) => { throw new ErreurBanque(m); };
@@ -93,6 +94,8 @@ function nettoyerQuestion(q) {
     id: typeof q.id === 'string' && /^[\w-]{1,40}$/.test(q.id) ? q.id : null,
     type,
     niveau: NIVEAUX.includes(q.niveau) ? q.niveau : '5e',
+    // Matières ou thèmes (plusieurs possibles) ; absent dans les anciens fichiers : liste vide.
+    categories: lireCategories(q),
     titre: ligne(q.titre, MAX.titre) || null,
     // Question bonus : cases gagnées tout de suite en plus de l'action (0 = question normale).
     bonus: [1, 2, 3, 4, 5].includes(Number(q.bonus)) ? Number(q.bonus) : 0,
@@ -154,15 +157,18 @@ const avecBlocs = (q) => q.donnees && (q.type === 'blocs' || (q.type === 'comple
 
 class Banque {
   /** sauver(cle, valeur) écrit sur le disque ; images = { versDataUri, depuisDataUri } pour l'export. */
-  constructor({ questions = [], parcours = [], sauver = () => {}, images = null }) {
+  constructor({ questions = [], parcours = [], categories = [], sauver = () => {}, images = null }) {
     this.sauver = sauver;
     this.images = images;
+    this.categories = new Categories({ perso: categories, sauver: (perso) => sauver('categories', perso) });
     // Au chargement, rien ne doit disparaître sans bruit : une question abîmée est gardée telle quelle
     // (elle sera signalée « à corriger » et ne sera pas posée).
     this.questions = liste(questions).filter((q) => q && typeof q === 'object').map((q) => {
       try { return { ...nettoyerQuestion(q), id: q.id }; } catch { /* on réessaie sans la durée */ }
       try { return { ...nettoyerQuestion({ ...q, duree_s: null }), id: q.id }; } catch { return q; }
     });
+    // Catégories ramenées aux noms connus (une catégorie inconnue, venue d'un fichier, est créée).
+    for (const q of this.questions) if (Array.isArray(q.categories)) q.categories = this.categories.harmoniser(q.categories);
     const ids = new Set(this.questions.map((q) => q.id));
     this.parcours = liste(parcours).filter((p) => p && typeof p === 'object').map((p) => {
       try { return { ...nettoyerParcours(p, ids), id: p.id }; } catch { return { ...p, questions: liste(p.questions), nom: ligne(p.nom, MAX.nom) || 'Sans nom' }; }
@@ -189,6 +195,10 @@ class Banque {
         apercuSequences: avecBlocs(q) ? q.donnees.sequences.map((s) => blocs.texteProgramme(s)) : undefined,
         apercuDepart: avecBlocs(q) && q.donnees.depart ? blocs.texteProgramme(q.donnees.depart) : undefined,
       })),
+      categories: this.categories.toutes().map((nom) => ({
+        nom, perso: this.categories.estPerso(nom),
+        nb: this.questions.filter((q) => Array.isArray(q.categories) && q.categories.includes(nom)).length,
+      })),
       parcours: this.parcours.map((p) => ({ ...p, nbJouables: p.questions.filter((id) => { const q = this.question(id); return q && !probleme(q); }).length })),
     };
   }
@@ -204,6 +214,7 @@ class Banque {
 
   enregistrerQuestion(entree) {
     const q = nettoyerQuestion(entree);
+    q.categories = this.categories.harmoniser(q.categories);
     const i = q.id ? this.questions.findIndex((x) => x.id === q.id) : -1;
     if (i >= 0) this.questions[i] = q;
     else { q.id = this.nouvelId('q', this.questions); this.questions.push(q); }
@@ -230,6 +241,41 @@ class Banque {
     this.sauver('questions', this.questions);
     if (parcoursModifies) this.sauver('parcours', this.parcours);
     return { parcoursModifies };
+  }
+
+  // ----- Catégories -----
+
+  ajouterCategorie(nom) {
+    const r = this.categories.ajouter(nom) || erreur('Nom de catégorie vide ou trop de catégories.');
+    return { categorie: r.nom, creee: r.cree };
+  }
+
+  /** Catégorie du professeur renommée (ou fusionnée avec une existante) dans toutes les questions. */
+  renommerCategorie(ancien, nouveau) {
+    if (!this.categories.estPerso(ancien)) erreur('Seules les catégories que vous avez créées se renomment.');
+    const nom = this.categories.renommer(ancien, nouveau) || erreur('Nom de catégorie vide.');
+    let n = 0;
+    for (const q of this.questions) {
+      if (!Array.isArray(q.categories) || !q.categories.includes(ancien)) continue;
+      q.categories = [...new Set(q.categories.map((c) => (c === ancien ? nom : c)))];
+      n++;
+    }
+    if (n) this.sauver('questions', this.questions);
+    return { categorie: nom, questionsModifiees: n };
+  }
+
+  /** Catégorie du professeur supprimée : elle est retirée des questions (les questions restent). */
+  supprimerCategorie(nom) {
+    if (!this.categories.estPerso(nom)) erreur('Les catégories de départ ne se suppriment pas.');
+    this.categories.supprimer(nom);
+    let n = 0;
+    for (const q of this.questions) {
+      if (!Array.isArray(q.categories) || !q.categories.includes(nom)) continue;
+      q.categories = q.categories.filter((c) => c !== nom);
+      n++;
+    }
+    if (n) this.sauver('questions', this.questions);
+    return { questionsModifiees: n };
   }
 
   // ----- Parcours -----
@@ -275,7 +321,7 @@ class Banque {
       }
       return copie;
     });
-    return { format: FORMAT, version: VERSION, exporteLe: new Date().toISOString(), questions, parcours };
+    return { format: FORMAT, version: VERSION, exporteLe: new Date().toISOString(), categories: this.categories.perso.slice(), questions, parcours };
   }
 
   /**
@@ -295,12 +341,15 @@ class Banque {
 
     const questions = mode === 'remplacer' ? [] : this.questions.slice();
     const parcours = mode === 'remplacer' ? [] : this.parcours.slice();
+    // Catégories créées par le professeur qui a exporté le fichier : ajoutées ici aussi.
+    if (!Array.isArray(donnees)) for (const c of liste(donnees.categories)) if (typeof c === 'string') this.categories.ajouter(c);
     const correspondance = new Map();
     const rapport = { questions: 0, parcours: 0, ignorees: [], incompletes: 0 };
 
     entreeQ.forEach((brute, rang) => {
       try {
         const q = nettoyerQuestion({ ...brute, image: null });
+        q.categories = this.categories.harmoniser(q.categories);
         if (brute.imageData && this.images) q.image = this.images.depuisDataUri(brute.imageData);
         else if (typeof brute.image === 'string' && /^\/images\//.test(brute.image)) q.image = nettoyerQuestion({ ...brute }).image;
         const ancien = q.id;
