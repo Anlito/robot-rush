@@ -94,6 +94,7 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Nouvel onglet qui rassemble tout pour faire créer questions et parcours par une IA : copier ou télécharger la consigne (`outils-salle/MODELE-QUESTIONS-IA.md`), télécharger le fichier exemple, deux demandes types à copier, bouton Importer JSON, consigne complète lisible sur place.
 - Le serveur sert ces deux fichiers sur `/ia/MODELE-QUESTIONS-IA.md` et `/ia/exemple-questions-robot-rush.json` (aucun autre fichier du dossier `outils-salle`). Le modèle reste donc à jour à chaque mise en ligne.
 - Vérifications : `npm test`, onglet testé dans le navigateur (copie, téléchargement, import, affichage téléphone).
+- Correctif après la mise en ligne : le `Dockerfile` copie maintenant ces deux fichiers dans l'image (sans eux, `/ia/…` répondait 404 sur Coolify). Un test vérifie que le `Dockerfile` les contient.
 
 <!-- suivi-maintenance:fin -->
 
