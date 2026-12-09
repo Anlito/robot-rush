@@ -166,6 +166,7 @@ app.use('/images', express.static(stockage.DOSSIER_IMAGES, {
   },
 }));
 // Consigne et fichier exemple pour faire créer des questions par une IA (onglet « Créer avec une IA »).
+// Le Dockerfile doit copier ces deux fichiers dans l'image (test/serveur-ia.test.js le vérifie).
 const FICHIERS_IA = new Set(['MODELE-QUESTIONS-IA.md', 'exemple-questions-robot-rush.json']);
 app.get('/ia/:fichier', (req, res) => {
   if (!FICHIERS_IA.has(req.params.fichier)) return res.status(404).end();
