@@ -238,3 +238,23 @@ test('ambiances de saison : 4 paires complètes chacune, identifiants uniques, f
     assert.equal(nettoyerPaires(a.paires, (m) => { throw new Error(m); }).length, 4);
   }
 });
+
+test('grande course : plusieurs parcours réunis, questions sans doublon, toujours mélangées', () => {
+  const parcours = [
+    { id: 'p-a', nom: 'Énergie', ordre_aleatoire: false, questions: ['q-001', 'q-002', 'q-003'], reglages: { longueur: 30 } },
+    { id: 'p-b', nom: 'Programmation', questions: ['q-003', 'q-004'], reglages: { longueur: 50 } },
+  ];
+  const b = new Banque({ questions: JSON.parse(JSON.stringify(seedQ)), parcours });
+  // Un seul parcours : lui-même, inchangé.
+  assert.equal(b.composerParcours(['p-a']), b.unParcours('p-a'));
+  const mix = b.composerParcours(['p-a', 'p-b', 'p-a', 'p-inconnu']);
+  assert.deepEqual(mix.ids, ['p-a', 'p-b']);
+  assert.equal(mix.id, 'p-a');
+  assert.equal(mix.nom, 'Énergie + Programmation');
+  assert.equal(mix.ordre_aleatoire, true, 'les questions des différents parcours se mélangent');
+  assert.deepEqual(mix.questions, ['q-001', 'q-002', 'q-003', 'q-004']);
+  assert.deepEqual(mix.reglages, { longueur: 30 }, 'réglages du parcours principal');
+  // Rien de valable : premier parcours de la banque.
+  assert.equal(b.composerParcours(['p-inconnu']).id, 'p-a');
+  assert.equal(b.composerParcours([]).id, 'p-a');
+});

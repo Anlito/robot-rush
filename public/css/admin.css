@@ -215,3 +215,9 @@ select.mini-bouton { appearance: none; text-align: center; text-align-last: cent
 .consigne-ia summary { font-weight: 700; cursor: pointer; }
 .demande-ia pre { font-family: inherit; font-size: 14px; line-height: 1.5; }
 .consigne-ia pre { margin-top: 10px; border: none; padding: 0; max-height: 70vh; overflow-y: auto; }
+
+/* Grande course : parcours mélangés avec le parcours principal */
+.melange-parcours { margin-top: 8px; }
+.melange-parcours summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.autres-parcours { display: flex; flex-direction: column; gap: 2px; max-height: 200px; overflow-y: auto; margin: 4px 0; }
+.autres-parcours .case-a-cocher { display: flex; gap: 8px; align-items: flex-start; margin-top: 4px; line-height: 1.35; cursor: pointer; font-weight: 400; }

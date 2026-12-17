@@ -105,6 +105,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - IA : `MODELE-QUESTIONS-IA.md` demande à l'IA de remplir `categories` avec les noms de la liste ; le fichier exemple et les questions de test (`seed/`) ont leurs catégories.
 - Vérifications : `npm test` (nouveau `test/categories.test.js`), espace professeur testé dans le navigateur (ajout, création, filtre, gestion, banque du parcours).
 
+### Grande course : plusieurs parcours mélangés — 17 décembre 2026
+
+- Onglet Partie, sous « Parcours » : « Mélanger avec d'autres parcours » (cases à cocher). Les questions des parcours cochés s'ajoutent à celles du parcours choisi, sans doublon, et sont toujours posées mélangées entre elles (même si un parcours est réglé « dans l'ordre »).
+- Le parcours choisi dans le menu reste le principal : sa durée et sa longueur de piste s'appliquent ; cocher ou décocher un autre parcours ne touche pas aux réglages. Le projecteur et l'historique affichent « Parcours A + Parcours B ». Le choix est gardé dans `config.parcoursIds`.
+- Code : `Banque.composerParcours(ids)` (`server/banque.js`), événement `configurer` avec `parcoursIds` (l'ancien `parcoursId` marche toujours).
+- Vérifications : `npm test` (2 nouveaux tests), espace professeur testé dans le navigateur (cocher, décocher, nom au projecteur).
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
