@@ -430,8 +430,16 @@
       const c = Number(pe.dataset.penalite);
       if (confirm(`Pénalité : l'équipe ${e.nom} recule de ${c} case${c > 1 ? 's' : ''} ?`)) action('penalite', { equipeId: e.id, cases: c });
     }
+    const re = ev.target.closest('button[data-renommer-eleve]');
+    if (re) {
+      const pseudo = prompt(`Nouveau pseudo pour « ${re.dataset.pseudo} » (16 caractères maximum) :`, re.dataset.pseudo);
+      if (pseudo !== null && pseudo.trim()) action('renommerEleve', { jeton: re.dataset.renommerEleve, pseudo });
+    }
     const s = ev.target.closest('button[data-signaler]');
     if (s) action('signalerEleve', { jeton: s.dataset.signaler, signale: s.dataset.actif !== '1' });
+    // Un bouton resté actif empêcherait la mise à jour des cartes (voir afficher()).
+    const bouton = ev.target.closest('button');
+    if (bouton) bouton.blur();
   });
 
   function ligneEleve(j, e) {
@@ -442,6 +450,8 @@
       <span class="pseudo">${esc(j.pseudo)}</span>
       ${note ? `<span class="note">${note}</span>` : ''}
       ${etat.etat !== 'lobby' ? `<span class="stats" title="Réponses justes · attaques · solutions">${j.stats.justes}·${j.stats.attaques}·${j.stats.solutions}</span>` : ''}
+      <button type="button" class="mini-bouton" data-renommer-eleve="${esc(j.jeton)}" data-pseudo="${esc(j.pseudo)}"
+        title="Renommer l'élève" aria-label="Renommer ${esc(j.pseudo)}">✎</button>
       <button class="mini-bouton drapeau ${j.signale ? 'actif' : ''}" data-signaler="${esc(j.jeton)}" data-actif="${j.signale ? '1' : '0'}"
         title="${j.signale ? 'Retirer le signalement' : 'Signaler ce pseudo'}" aria-label="Signaler ${esc(j.pseudo)}">⚑</button>
       <select class="mini-bouton" data-deplacer="${esc(j.jeton)}" title="Déplacer vers une autre équipe" aria-label="Déplacer ${esc(j.pseudo)}">

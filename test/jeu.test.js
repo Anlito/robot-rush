@@ -726,3 +726,22 @@ test('pénalité : l\'équipe recule, sans passer sous le départ', () => {
   assert.throws(() => p.penaliser(1, 9), /1 à 5/);
   assert.ok(j);
 });
+
+test('le professeur renomme un élève, et le fil oublie l\'ancien pseudo', () => {
+  const { p, j } = nouvellePartie();
+  const jeton = j.eleve0;
+  p.joueurs.get(jeton).signale = true;
+  p.ajouterFil({ type: 'stock', equipe: 0, pseudo: 'eleve0', texte: 'eleve0 a pris un aspirateur' });
+  p.renommerEleve(jeton, '  Lou  ');
+  const eleve = p.joueurs.get(jeton);
+  assert.equal(eleve.pseudo, 'Lou');
+  assert.equal(eleve.signale, false);
+  assert.equal(p.fil[0].pseudo, 'Lou');
+  assert.equal(p.fil[0].texte, 'Lou a pris un aspirateur');
+  assert.equal(p.vueEleve(jeton).pseudo, 'Lou');
+  assert.throws(() => p.renommerEleve(jeton, 'ELEVE1'), /déjà pris/);
+  assert.throws(() => p.renommerEleve(jeton, '   '), /Choisis/);
+  assert.throws(() => p.renommerEleve('inconnu', 'Zoé'), /introuvable/);
+  // Son ancien pseudo est de nouveau libre.
+  assert.ok(p.rejoindre({ code: p.equipes[1].code, pseudo: 'eleve0' }));
+});
