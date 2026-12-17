@@ -105,6 +105,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - IA : `MODELE-QUESTIONS-IA.md` demande à l'IA de remplir `categories` avec les noms de la liste ; le fichier exemple et les questions de test (`seed/`) ont leurs catégories.
 - Vérifications : `npm test` (nouveau `test/categories.test.js`), espace professeur testé dans le navigateur (ajout, création, filtre, gestion, banque du parcours).
 
+### Renommer une équipe et pénalité du professeur — 17 décembre 2026
+
+- Onglet Partie, carte de chaque équipe : bouton ✎ pour renommer l'équipe à tout moment (14 caractères maximum, deux équipes ne peuvent pas avoir le même nom, nom vide = retour au nom de la couleur). La couleur et le robot ne changent pas ; le nouveau nom s'affiche partout (projecteur, écrans élèves, historique). Pendant la course, le fil annonce le changement.
+- Pendant la course (ou en pause) : boutons « Pénalité −1 / −2 / −3 cases » avec confirmation. L'équipe recule (jamais sous la case départ), le fil du projecteur l'annonce (⛔) et les écrans de l'équipe affichent « Pénalité ! ».
+- Technique : chaque équipe garde `couleurNom` (sa couleur, fixe) à côté de `nom` (affiché, modifiable) ; le choix des couleurs et la sauvegarde de la configuration utilisent `couleurNom`.
+- Vérifications : `npm test` (2 nouveaux tests dans `test/jeu.test.js`), partie simulée avec élèves factices et testée dans le navigateur (admin et projecteur).
+
 ### Alerte « victoire proche » sur les écrans élèves — 17 décembre 2026
 
 - Quand une équipe entre dans la **zone finale**, tous les écrans élèves affichent pendant 3 s une alerte plein écran (bandes de chantier qui défilent, gyrophares, robot de l'équipe) qui ne bloque jamais les clics : « ALERTE ! L'équipe Bleue approche de l'arrivée : plus que 5 cases ! Répondez juste et attaquez-la ». L'équipe concernée voit « ZONE FINALE ! foncez » avec des confettis.
@@ -282,7 +289,7 @@ Pour une autre variante (ex. clignoter en commençant éteint), ajouter une séq
 
 | Onglet | Contenu |
 |---|---|
-| **Partie** | parcours, nombre d'équipes, réglages, obstacles → solutions (« Modifier »), codes, élèves (déplacer, signaler, retirer), Démarrer / Pause / Arrêter, adresse et QR code |
+| **Partie** | parcours, nombre d'équipes, réglages, obstacles → solutions (« Modifier »), codes, équipes (renommer, pénalité de 1 à 3 cases pendant la course), élèves (déplacer, signaler, retirer), Démarrer / Pause / Arrêter, adresse et QR code |
 | **Questions** | liste avec recherche et filtres (type, niveau, catégorie) ; catégories de chaque question (matières, thèmes, et celles créées par le professeur via « Gérer les catégories ») ; éditeur des 5 types ; image ; aperçu élève (la réponse est validée par le serveur, comme en partie) ; dupliquer, supprimer |
 | **Parcours** | liste des parcours ; nom, ordre aléatoire ou fixe, durée et longueur de piste propres au parcours ; questions à ajouter depuis la banque (recherche et filtre par catégorie), à réordonner (poignée ⠿ ou flèches) ; « Choisir pour la partie » ; exporter ce parcours |
 
