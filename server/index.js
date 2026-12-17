@@ -522,6 +522,7 @@ io.on('connection', (socket) => {
     gerer(socket, 'deplacerEleve', ({ jeton: j, equipeId }) => partie.deplacerEleve(j, equipeId));
     gerer(socket, 'renommerEquipe', ({ equipeId, nom }) => partie.renommerEquipe(equipeId, nom));
     gerer(socket, 'penalite', ({ equipeId, cases }) => partie.penaliser(equipeId, cases));
+    gerer(socket, 'renommerEleve', ({ jeton: j, pseudo }) => partie.renommerEleve(j, pseudo));
     gerer(socket, 'signalerEleve', ({ jeton: j, signale }) => partie.signalerEleve(j, signale));
     return;
   }

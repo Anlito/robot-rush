@@ -263,11 +263,7 @@ class Partie extends EventEmitter {
     const c = String(code || '').trim().toUpperCase();
     const equipe = this.equipes.find((e) => e.code === c);
     if (!equipe) erreur('Code inconnu. Vérifie les 4 caractères au tableau.');
-    const p = String(pseudo || '').trim().replace(/\s+/g, ' ');
-    if (!p) erreur('Choisis un pseudo.');
-    if (p.length > LONGUEUR_PSEUDO) erreur(`Pseudo trop long (${LONGUEUR_PSEUDO} caractères au plus).`);
-    const pris = [...this.joueurs.values()].some((j) => j.pseudo.toLowerCase() === p.toLowerCase());
-    if (pris) erreur('Ce pseudo est déjà pris : choisis-en un autre.');
+    const p = this.pseudoLibre(pseudo);
 
     const j = {
       jeton: crypto.randomUUID(),
@@ -327,6 +323,34 @@ class Partie extends EventEmitter {
   supprimerJoueur(jeton, motif) {
     this.joueurs.delete(jeton);
     this.emit('retire', jeton, motif);
+  }
+
+  /** Pseudo nettoyé, de bonne longueur et pas déjà pris (sauf par l'élève « sauf »). */
+  pseudoLibre(pseudo, sauf = null) {
+    const p = String(pseudo || '').replace(/[\u0000-\u001f<>]/g, '').trim().replace(/\s+/g, ' ');
+    if (!p) erreur('Choisis un pseudo.');
+    if (p.length > LONGUEUR_PSEUDO) erreur(`Pseudo trop long (${LONGUEUR_PSEUDO} caractères au plus).`);
+    const pris = [...this.joueurs.values()].some((j) => j !== sauf && j.pseudo.toLowerCase() === p.toLowerCase());
+    if (pris) erreur('Ce pseudo est déjà pris : choisis-en un autre.');
+    return p;
+  }
+
+  /** Le professeur renomme un élève (pseudo inapproprié, faute de frappe…). L'ancien pseudo disparaît aussi du fil. */
+  renommerEleve(jeton, pseudo) {
+    const j = this.joueurs.get(jeton);
+    if (!j) erreur('Élève introuvable.');
+    const p = this.pseudoLibre(pseudo, j);
+    const ancien = j.pseudo;
+    if (p === ancien) return {};
+    j.pseudo = p;
+    j.signale = false; // choisi par le professeur
+    for (const f of this.fil) {
+      if (f.pseudo === ancien) f.pseudo = p;
+      if (f.texte) f.texte = f.texte.split(ancien).join(p);
+    }
+    this.emit('change');
+    this.emit('joueur', jeton);
+    return {};
   }
 
   signalerEleve(jeton, signale) {
