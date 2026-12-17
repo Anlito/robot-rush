@@ -166,16 +166,20 @@
 
     // Mini-piste : toutes les équipes, triées par position.
     const L = etat.reglages.longueur;
+    const zoneFinale = RR.victoireProche.seuilZoneFinale(L, etat.reglages.gainAvancer);
     const piste = el('#mini-piste');
     piste.classList.toggle('serre', etat.equipes.length >= 7);
     piste.innerHTML = etat.equipes.slice().sort((x, y) => y.position - x.position).map((x) => {
       const soi = x.id === e.id;
       const pct = `${((x.position / L) * 100).toFixed(1)}%`;
-      return `<div class="ligne-piste ${soi ? 'moi' : ''}" style="background:${soi ? x.clair : 'transparent'}">
+      const reste = L - x.position;
+      const proche = ['en_cours', 'pause'].includes(etat.etat) && RR.victoireProche.niveau(x.position, L, etat.reglages.gainAvancer) > 0;
+      return `<div class="ligne-piste ${soi ? 'moi' : ''} ${proche ? 'proche' : ''}" style="background:${soi ? x.clair : 'transparent'}">
         <span class="nom">${soi ? 'Toi' : esc(x.nom)}</span>
-        <div class="mini-rail"><div class="trait"></div><div class="damier"></div>
+        <div class="mini-rail"><div class="trait"></div><div class="zone-finale" style="width:${((zoneFinale / L) * 100).toFixed(1)}%"></div><div class="damier"></div>
           <span style="position:absolute;left:${pct};top:0">${pion(x, 20, soi)}</span>
-          ${x.blocage ? `<span class="tag-bloquee" style="left:${pct}">bloquée</span>` : ''}</div></div>`;
+          ${x.blocage ? `<span class="tag-bloquee" style="left:${pct}">bloquée</span>` : ''}
+          ${proche && !x.blocage ? `<span class="tag-proche" style="left:${pct}" title="Cases avant l'arrivée">🔥 ${reste}</span>` : ''}</div></div>`;
     }).join('');
 
     el('#stock').innerHTML = etat.paires.map((p) => {
@@ -497,7 +501,12 @@
   }
 
   // Les paires obstacle / solution ne sont renvoyées que lorsqu'elles changent : on garde les précédentes.
-  socket.on('etat', (e) => { etat = { ...e, paires: e.paires || (etat && etat.paires) || [] }; RR.ambiance(e.ambiance); afficher(); });
+  socket.on('etat', (e) => {
+    etat = { ...e, paires: e.paires || (etat && etat.paires) || [] };
+    RR.ambiance(e.ambiance);
+    afficher();
+    RR.victoireProche.maj(etat, moi ? moi.equipeId : null);
+  });
   socket.on('moi', (m) => {
     if (m === null && stockage.lire()) { stockage.ecrire(null); socket.auth.jeton = null; }
     moi = m;

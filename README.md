@@ -112,6 +112,14 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Technique : chaque équipe garde `couleurNom` (sa couleur, fixe) à côté de `nom` (affiché, modifiable) ; le choix des couleurs et la sauvegarde de la configuration utilisent `couleurNom`.
 - Vérifications : `npm test` (2 nouveaux tests dans `test/jeu.test.js`), partie simulée avec élèves factices et testée dans le navigateur (admin et projecteur).
 
+### Alerte « victoire proche » sur les écrans élèves — 17 décembre 2026
+
+- Quand une équipe entre dans la **zone finale**, tous les écrans élèves affichent pendant 3 s une alerte plein écran (bandes de chantier qui défilent, gyrophares, robot de l'équipe) qui ne bloque jamais les clics : « ALERTE ! L'équipe Bleue approche de l'arrivée : plus que 5 cases ! Répondez juste et attaquez-la ». L'équipe concernée voit « ZONE FINALE ! foncez » avec des confettis.
+- Zone finale = un sixième de la piste (arrondi), au moins 3 cases et au moins « Avancer » + 1 : 5 cases sur la piste de 30 par défaut, soit 2 à 3 bonnes réponses. Second niveau « balle de match » quand l'équipe peut gagner à la prochaine bonne réponse (reste ≤ « Avancer ») : « DERNIÈRE CHANCE ! Bloquez-la vite ».
+- L'alerte ne part qu'en montant de niveau : une équipe qui recule puis revient la redéclenche ; rien au chargement de la page. Mini-piste du bandeau : zone finale hachurée, nom qui clignote et étiquette « 🔥 n » (cases restantes).
+- Tout se passe dans le navigateur de l'élève à partir de l'état public : aucun changement du serveur. Code : `public/js/alerte-victoire.js`, `public/css/alerte-victoire.css`.
+- Vérifications : `npm test` (nouveau `test/alerte-victoire.test.js`), partie simulée avec élèves factices et page élève dans le navigateur.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
