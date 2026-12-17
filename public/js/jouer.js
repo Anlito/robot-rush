@@ -115,6 +115,10 @@
       return `<div class="etat etat-case"><span class="ico picto-case">${a.case === 'coffre' && a.solution ? icone(a.solution, 32) : picto}</span>
         <div class="lignes"><span class="grand">${{ turbo: 'Turbo !', bouclier: 'Bouclier !', coffre: 'Coffre !' }[a.case] || 'Case spéciale'}</span><span class="petit">${esc(a.texte)}</span></div></div>`;
     }
+    if (a && a.type === 'penalite') {
+      return `<div class="etat etat-attaque"><span class="ico picto-case">⛔</span>
+        <div class="lignes"><span class="grand">Pénalité !</span><span class="petit">${esc(a.texte)}</span></div></div>`;
+    }
     if (a && a.type === 'info') {
       return `<div class="etat"><div class="lignes"><span class="petit">${esc(a.texte)}</span></div></div>`;
     }
@@ -142,7 +146,7 @@
       html = '<b>Fin du blocage</b> : c\'est reparti';
     } else {
       html = esc(f.texte);
-      for (const x of etat.equipes) html = html.replace(new RegExp(`\\b${x.nom}\\b`), `<b>${x.nom}</b>`);
+      for (const x of etat.equipes) html = html.replace(esc(x.nom), `<b>${esc(x.nom)}</b>`);
     }
     if (!icon) icon = null;
     return `<div class="ligne-fil">${icon ? icone(icon, 22) : ''}<span>${html}</span></div>`;
@@ -189,7 +193,7 @@
     b.classList.remove('flash-attaque', 'flash-parade');
     b.style.background = '';
     void b.offsetWidth;
-    if (type === 'attaque') b.classList.add('flash-attaque');
+    if (type === 'attaque' || type === 'penalite') b.classList.add('flash-attaque');
     else if (type === 'parade') b.classList.add('flash-parade');
     else if (type === 'debloque') b.style.background = monEquipe().couleur;
     setTimeout(() => { b.classList.remove('flash-attaque', 'flash-parade'); b.style.background = ''; }, DUREE_FLASH);
