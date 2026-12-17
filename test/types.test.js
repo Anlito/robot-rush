@@ -229,6 +229,27 @@ test('vrai/faux : booléen ou texte, question sans choix signalée', () => {
   assert.ok(TYPES.vraifaux.verifier({ donnees: { reponse: null } }));
 });
 
+test('réponse courte : accents, traits d\'union, déterminants partout, singulier ou pluriel', () => {
+  const ok = (reponses, r) => TYPES.courte.valider({ donnees: { reponses } }, r);
+  assert.equal(ok(['Énergie électrique'], 'energie electrique'), true);
+  assert.equal(ok(['servo-moteur'], 'servo moteur'), true);
+  assert.equal(ok(['servo-moteur'], 'servomoteur'), true);
+  assert.equal(ok(['la pomme de terre'], 'pommes terre'), true);
+  assert.equal(ok(['énergie de mouvement'], "l'énergie du mouvement"), true);
+  assert.equal(ok(['le capteur de lumière'], 'des capteurs lumières'), true);
+  assert.equal(ok(['panneaux solaires'], 'un panneau solaire'), true);
+  assert.equal(ok(['métal'], 'les métaux'), true);
+  assert.equal(ok(['jeu'], 'jeux'), true);
+  assert.equal(ok(['œil'], 'oeil'), true);
+  assert.equal(ok(['LED'], 'les LEDs !'), true);
+  assert.equal(ok(["d'abord"], "D’abord"), true);
+  assert.equal(ok(['1,5 V'], '1.5v'), true);
+  assert.equal(ok(['1,5 V'], '15 V'), false);
+  assert.equal(ok(['capteur'], 'moteur'), false);
+  assert.equal(ok(['le'], 'le'), true); // réponse faite uniquement d'un déterminant
+  assert.equal(ok(['capteur'], 'les'), false);
+});
+
 test('réponse courte : sans majuscules, accents, articles ni point final', () => {
   const q = { type: 'courte', donnees: { reponses: ['Servomoteur', 'un servo-moteur'] } };
   for (const r of ['servomoteur', ' SERVOMOTEUR. ', 'le servomoteur', 'servo-moteur']) assert.equal(TYPES.courte.valider(q, r), true, r);

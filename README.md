@@ -70,7 +70,7 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 
 ### Nouveaux types de questions — 4 décembre 2026
 
-- 5 types en plus : **vrai/faux** (`vraifaux`), **réponse courte** (`courte`, plusieurs écritures acceptées, sans tenir compte des majuscules, accents, article ni point final), **estimation** (`estimation`, juste à une marge près, curseur si minimum et maximum), **tri** (`tri`, ranger des éléments dans 2 à 4 catégories) et **image à cliquer** (`zone`, zones tracées à la souris sur l'image dans l'éditeur).
+- 5 types en plus : **vrai/faux** (`vraifaux`), **réponse courte** (`courte`, plusieurs écritures acceptées, sans tenir compte des majuscules, accents, ponctuation, traits d'union, articles ni du pluriel), **estimation** (`estimation`, juste à une marge près, curseur si minimum et maximum), **tri** (`tri`, ranger des éléments dans 2 à 4 catégories) et **image à cliquer** (`zone`, zones tracées à la souris sur l'image dans l'éditeur).
 - Serveur : `server/types.js` (préparer, valider, textes, vérifier) et `server/banque.js` (nettoyage). Écran élève : `public/js/questions.js`, styles dans `jouer.css`. Éditeur : `public/js/admin-questions.js`.
 - `outils-salle/MODELE-QUESTIONS-IA.md` décrit les 4 types qu'une IA peut créer (l'image à cliquer se fait dans l'espace professeur) ; le fichier exemple contient une question de chacun. `tools/eleves-factices.js` sait y répondre.
 - Vérifications : `npm test` (108 tests), aperçu élève des 5 types, éditeur (tri, tracé de zones), partie simulée avec uniquement les nouveaux types.
@@ -126,6 +126,14 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - L'alerte ne part qu'en montant de niveau : une équipe qui recule puis revient la redéclenche ; rien au chargement de la page. Mini-piste du bandeau : zone finale hachurée, nom qui clignote et étiquette « 🔥 n » (cases restantes).
 - Tout se passe dans le navigateur de l'élève à partir de l'état public : aucun changement du serveur. Code : `public/js/alerte-victoire.js`, `public/css/alerte-victoire.css`.
 - Vérifications : `npm test` (nouveau `test/alerte-victoire.test.js`), partie simulée avec élèves factices et page élève dans le navigateur.
+
+### Correction plus souple des réponses courtes — 17 décembre 2026
+
+- Réponse courte (`courte`) : la comparaison ignore maintenant les accents, majuscules, la ponctuation, les traits d'union et les espaces (« servo-moteur » = « servo moteur » = « servomoteur »), les articles et déterminants **où qu'ils soient** (le, la, les, l', un, une, des, du, de, d', au, aux : « l'énergie du mouvement » = « énergie de mouvement »), et le singulier/pluriel (s et x finals, -aux = -al : « les métaux » = « métal », « panneaux » = « panneau »).
+- Les nombres décimaux restent distincts : « 1,5 V » = « 1.5 V » mais pas « 15 V ». Une réponse faite seulement d'un déterminant (« le ») reste comparée telle quelle.
+- Non concerné : « Compléter » (choix dans une liste ou par étiquettes, une souplesse rendrait justes certains distracteurs au pluriel).
+- Code : `normaliser` dans `server/types.js` ; aide de l'éditeur et consigne IA mises à jour.
+- Vérifications : `npm test` (nouveau test dans `test/types.test.js`).
 
 <!-- suivi-maintenance:fin -->
 
@@ -251,7 +259,7 @@ Le serveur garde la réponse ; l'élève ne reçoit que ce qu'il faut pour répo
 | `ordre` | `elements` dans le bon ordre | comparaison des textes (deux étapes identiques sont interchangeables) |
 | `calcul` | `reponse` (nombre), `unite` facultative | nombre exact ; virgule ou point acceptés |
 | `vraifaux` | `reponse` (`true` ou `false`) | Vrai ou Faux |
-| `courte` | `reponses` (1 à 6 écritures acceptées) | sans majuscules, accents, article au début ni point final |
+| `courte` | `reponses` (1 à 6 écritures acceptées) | sans majuscules, accents, ponctuation, traits d'union, articles/déterminants ni pluriel |
 | `estimation` | `reponse`, `tolerance`, `unite` ; `min`, `max`, `pas` pour un curseur | juste à la marge près |
 | `tri` | `categories` (2 à 4), `elements` (`texte`, `categorie` = index) | éléments mélangés, chaque élément dans sa catégorie |
 | `zone` | `zones` (`x`, `y`, `l`, `h` en % de l'image), `libelle` ; image obligatoire | clic de l'élève dans une des zones |

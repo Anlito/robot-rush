@@ -334,7 +334,7 @@
             <input data-courte="${i}" value="${esc(r)}" maxlength="80" placeholder="${i ? 'Autre écriture acceptée (option)' : 'Réponse attendue'}">
             <button class="mini-bouton retirer" type="button" data-retirer-courte="${i}" ${d.reponses.length <= 1 ? 'disabled' : ''} aria-label="Retirer la réponse ${i + 1}">×</button></div>`).join('')}
           ${d.reponses.length < 6 ? '<button class="lien-bouton" type="button" data-ajouter-courte>+ Ajouter une écriture acceptée</button>' : ''}
-          <span class="aide">Majuscules, accents, article au début (le, la, un…) et point final ne comptent pas. Ajouter les synonymes et les fautes courantes à accepter.</span>`;
+          <span class="aide">Majuscules, accents, ponctuation, traits d'union, articles (le, la, les, de, des, du…) et singulier/pluriel ne comptent pas. Ajouter les synonymes et les fautes courantes à accepter.</span>`;
       case 'estimation': {
         const champ = (cle, libelle, aide = '') => `<div class="champ"><label for="estim-${cle}">${libelle}</label>
           <input id="estim-${cle}" class="mono" data-estim="${cle}" inputmode="decimal" value="${esc(d[cle] ?? '')}" placeholder="${aide}"></div>`;
