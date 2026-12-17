@@ -127,6 +127,12 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - Tout se passe dans le navigateur de l'élève à partir de l'état public : aucun changement du serveur. Code : `public/js/alerte-victoire.js`, `public/css/alerte-victoire.css`.
 - Vérifications : `npm test` (nouveau `test/alerte-victoire.test.js`), partie simulée avec élèves factices et page élève dans le navigateur.
 
+### Renommer un élève — 17 décembre 2026
+
+- Onglet Partie, ligne de chaque élève : bouton ✎ pour changer son pseudo (16 caractères maximum, pas de doublon), avant ou pendant la course. L'élève garde son équipe, sa place et ses statistiques ; son écran affiche aussitôt le nouveau pseudo. L'ancien pseudo est aussi remplacé dans le fil du projecteur (utile pour un pseudo inapproprié), et le signalement ⚑ est levé.
+- Correctif : après un clic sur un bouton d'une carte d'équipe (✎, ⚑, pénalité), les cartes se mettent bien à jour (le bouton gardait la main et bloquait l'affichage).
+- Vérifications : `npm test` (nouveau test dans `test/jeu.test.js`), renommage testé dans le navigateur avec un élève connecté sur /jouer.
+
 <!-- suivi-maintenance:fin -->
 
 ## Blockly centralisé
@@ -296,7 +302,7 @@ Pour une autre variante (ex. clignoter en commençant éteint), ajouter une séq
 
 | Onglet | Contenu |
 |---|---|
-| **Partie** | parcours, nombre d'équipes, réglages, obstacles → solutions (« Modifier »), codes, équipes (renommer, pénalité de 1 à 3 cases pendant la course), élèves (déplacer, signaler, retirer), Démarrer / Pause / Arrêter, adresse et QR code |
+| **Partie** | parcours, nombre d'équipes, réglages, obstacles → solutions (« Modifier »), codes, équipes (renommer, pénalité de 1 à 3 cases pendant la course), élèves (renommer, déplacer, signaler, retirer), Démarrer / Pause / Arrêter, adresse et QR code |
 | **Questions** | liste avec recherche et filtres (type, niveau, catégorie) ; catégories de chaque question (matières, thèmes, et celles créées par le professeur via « Gérer les catégories ») ; éditeur des 5 types ; image ; aperçu élève (la réponse est validée par le serveur, comme en partie) ; dupliquer, supprimer |
 | **Parcours** | liste des parcours ; nom, ordre aléatoire ou fixe, durée et longueur de piste propres au parcours ; questions à ajouter depuis la banque (recherche et filtre par catégorie), à réordonner (poignée ⠿ ou flèches) ; « Choisir pour la partie » ; exporter ce parcours |
 
