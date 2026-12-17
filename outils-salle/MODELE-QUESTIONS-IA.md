@@ -109,8 +109,8 @@ Varier : environ autant de vraies que de fausses.
 ```
 
 **`courte`** : l'élève tape un mot ou une expression courte. `reponses` = 1 à 6 écritures acceptées (80 caractères au plus) :
-la réponse attendue, puis ses synonymes et variantes courantes (pluriel, avec ou sans tiret). Majuscules, accents,
-article au début (le, la, un…) et point final ne comptent pas. Réserver ce type aux réponses d'un ou deux mots
+la réponse attendue, puis ses synonymes. Majuscules, accents, ponctuation, traits d'union, espaces, articles et
+déterminants (le, la, les, l', un, des, du, de…) et singulier/pluriel ne comptent pas : inutile de lister ces variantes. Réserver ce type aux réponses d'un ou deux mots
 sans ambiguïté.
 ```
 { "reponses": ["servomoteur", "servo-moteur", "servo"] }

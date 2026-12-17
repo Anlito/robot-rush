@@ -274,10 +274,22 @@ const vraifaux = {
 };
 
 // ---------- 8. Réponse courte : un mot ou une expression, plusieurs écritures acceptées ----------
-// Comparaison sans majuscules, sans accents, sans ponctuation au bout ni espaces en trop.
+// Comparaison souple : sans majuscules, accents, ponctuation, traits d'union ni espaces ;
+// sans articles ni déterminants (le, la, les, l', un, une, des, du, de, d', au, aux) ;
+// singulier ou pluriel (s et x finals retirés, -aux lu comme -al).
+const DETERMINANTS = new Set(['le', 'la', 'les', 'l', 'un', 'une', 'des', 'du', 'de', 'd', 'au', 'aux']);
+function singulier(mot) {
+  if (/\d/.test(mot) || mot.length < 4) return mot;
+  if (mot.endsWith('aux') && !mot.endsWith('eaux')) return `${mot.slice(0, -3)}al`;
+  return mot.replace(/[sx]$/, '');
+}
 function normaliser(t) {
-  return nettoyer(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[’']/g, "'").replace(/[\s.!?;:]+$/g, '').replace(/^(le |la |les |l'|un |une |des )/, '');
+  const mots = nettoyer(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+    .replace(/(\d)[.,](\d)/g, '$1v$2') // 1,5 = 1.5 mais pas 15
+    .split(/[^a-z0-9]+/).filter(Boolean);
+  const utiles = mots.filter((m) => !DETERMINANTS.has(m));
+  return (utiles.length ? utiles : mots).map(singulier).join('');
 }
 const courte = {
   preparer() { return { vue: {}, prive: {} }; },
