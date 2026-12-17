@@ -105,6 +105,13 @@ Cette règle permet de reprendre le projet dans un autre outil local sans perdre
 - IA : `MODELE-QUESTIONS-IA.md` demande à l'IA de remplir `categories` avec les noms de la liste ; le fichier exemple et les questions de test (`seed/`) ont leurs catégories.
 - Vérifications : `npm test` (nouveau `test/categories.test.js`), espace professeur testé dans le navigateur (ajout, création, filtre, gestion, banque du parcours).
 
+### Grande course : plusieurs parcours mélangés — 17 décembre 2026
+
+- Onglet Partie, sous « Parcours » : « Mélanger avec d'autres parcours » (cases à cocher). Les questions des parcours cochés s'ajoutent à celles du parcours choisi, sans doublon, et sont toujours posées mélangées entre elles (même si un parcours est réglé « dans l'ordre »).
+- Le parcours choisi dans le menu reste le principal : sa durée et sa longueur de piste s'appliquent ; cocher ou décocher un autre parcours ne touche pas aux réglages. Le projecteur et l'historique affichent « Parcours A + Parcours B ». Le choix est gardé dans `config.parcoursIds`.
+- Code : `Banque.composerParcours(ids)` (`server/banque.js`), événement `configurer` avec `parcoursIds` (l'ancien `parcoursId` marche toujours).
+- Vérifications : `npm test` (2 nouveaux tests), espace professeur testé dans le navigateur (cocher, décocher, nom au projecteur).
+
 ### Renommer une équipe et pénalité du professeur — 17 décembre 2026
 
 - Onglet Partie, carte de chaque équipe : bouton ✎ pour renommer l'équipe à tout moment (14 caractères maximum, deux équipes ne peuvent pas avoir le même nom, nom vide = retour au nom de la couleur). La couleur et le robot ne changent pas ; le nouveau nom s'affiche partout (projecteur, écrans élèves, historique). Pendant la course, le fil annonce le changement.

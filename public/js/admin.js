@@ -207,7 +207,26 @@
     const r = await envoyer('configurer', d);
     if (!r.ok) { e.hidden = false; e.textContent = r.erreur; afficherReglages(); }
   }
-  el('#parcours').addEventListener('change', () => configurer({ parcoursId: el('#parcours').value }));
+  // Parcours principal (réglages) + parcours à mélanger avec lui (cases à cocher).
+  const parcoursCoches = () => [...document.querySelectorAll('#autres-parcours input:checked')].map((c) => c.value);
+  el('#parcours').addEventListener('change', () => {
+    const principal = el('#parcours').value;
+    configurer({ parcoursIds: [principal, ...parcoursCoches().filter((id) => id !== principal)] });
+  });
+  el('#autres-parcours').addEventListener('change', () => configurer({ parcoursIds: [el('#parcours').value, ...parcoursCoches()] }));
+  let signatureMelange = '';
+  function afficherMelange(lobby) {
+    const ids = etat.parcoursIds || [etat.parcoursId];
+    const autres = donnees.parcours.filter((p) => p.id !== etat.parcoursId);
+    const signature = JSON.stringify([autres.map((p) => [p.id, p.nom, p.nb]), ids, lobby]);
+    if (signature === signatureMelange) return;
+    // À l'ouverture de l'espace prof, une grande course déjà préparée se montre dépliée.
+    if (!signatureMelange && ids.length > 1) el('#melange-parcours').open = true;
+    signatureMelange = signature;
+    el('#melange-parcours').hidden = !autres.length;
+    el('#autres-parcours').innerHTML = autres.map((p) => `<label class="case-a-cocher"><input type="checkbox" value="${esc(p.id)}"
+      ${ids.includes(p.id) ? 'checked' : ''} ${lobby ? '' : 'disabled'}><span>${esc(p.nom)} <span class="gris">· ${p.nb} q.</span></span></label>`).join('');
+  }
   el('#nb-equipes').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-n]');
     if (!b || b.disabled) return;
@@ -281,7 +300,11 @@
     el('#parcours').disabled = !lobby;
     if (etat.parcoursId && el('#parcours').value !== etat.parcoursId) el('#parcours').value = etat.parcoursId;
     const p = donnees.parcours.find((x) => x.id === etat.parcoursId);
-    el('#info-parcours').textContent = p
+    afficherMelange(lobby);
+    const melange = (etat.parcoursIds || []).length > 1;
+    el('#info-parcours').textContent = melange
+      ? `Grande course : ${etat.parcoursIds.length} parcours mélangés · ${etat.nbQuestionsJouables} questions jouables`
+      : p
       ? `${p.nb} questions · ${p.nbTypes} type${p.nbTypes > 1 ? 's' : ''}`
         + (etat.nbQuestionsJouables < p.nb ? ` · attention : ${p.nb - etat.nbQuestionsJouables} incomplète(s), elles ne seront pas posées` : '')
       : '';

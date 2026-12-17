@@ -66,13 +66,15 @@ const STOCKAGE_EPHEMERE = Boolean(CONFIG_SERVEUR.hebergement) && !process.env.DA
 // En ligne, l'admin est accessible depuis tout internet : le mot de passe par défaut est refusé.
 const MOT_DE_PASSE_MANQUANT = Boolean(CONFIG_SERVEUR.hebergement) && !CONFIG_SERVEUR.motDePasse;
 
-function trouverParcours(id) {
-  return banque.unParcours(id) || banque.parcours[0] || null;
+// Parcours de la course : un seul, ou plusieurs mélangés (le premier donne ses réglages).
+function trouverParcours(ids) {
+  return banque.composerParcours(Array.isArray(ids) ? ids : [ids]);
 }
+const idsDuParcours = (p) => (p ? p.ids || [p.id] : []);
 
 const partie = new Partie({
   questions: banque.questionsJouables(),
-  parcours: trouverParcours(config.parcoursId),
+  parcours: trouverParcours(config.parcoursIds || config.parcoursId),
   reglages: config.reglages,
   paires: config.paires,
   nbEquipes: config.nbEquipes,
@@ -83,7 +85,7 @@ const partie = new Partie({
 // Pendant une course, les questions en cours ne changent pas (elles seront à jour à la partie suivante).
 function rafraichirPartie() {
   if (partie.etat !== 'lobby') return;
-  partie.configurer({ questions: banque.questionsJouables(), parcours: trouverParcours(partie.parcours && partie.parcours.id) });
+  partie.configurer({ questions: banque.questionsJouables(), parcours: trouverParcours(idsDuParcours(partie.parcours)) });
 }
 
 // ---------- Adresse à donner aux élèves ----------
@@ -397,15 +399,18 @@ io.on('connection', (socket) => {
 
     function sauverConfig() {
       Object.assign(config, { reglages: partie.reglages, nbEquipes: partie.equipes.length, couleurs: partie.equipes.map((e) => e.couleurNom),
-        parcoursId: partie.parcours ? partie.parcours.id : null, paires: partie.paires });
+        parcoursId: partie.parcours ? partie.parcours.id : null, parcoursIds: idsDuParcours(partie.parcours), paires: partie.paires });
       stockage.sauver('config', config);
     }
 
     // ----- Partie -----
-    gerer(socket, 'configurer', ({ parcoursId, nbEquipes, couleurs, reglages }) => {
-      const parcours = parcoursId !== undefined ? trouverParcours(parcoursId) : undefined;
-      // Choisir un parcours applique sa durée et sa longueur de piste (modifiables ensuite).
-      const fusion = parcours ? { ...(parcours.reglages || {}), ...(reglages || {}) } : reglages;
+    gerer(socket, 'configurer', ({ parcoursId, parcoursIds, nbEquipes, couleurs, reglages }) => {
+      const ids = Array.isArray(parcoursIds) ? parcoursIds : parcoursId !== undefined ? [parcoursId] : null;
+      const parcours = ids ? trouverParcours(ids) : undefined;
+      // Changer de parcours principal applique sa durée et sa longueur de piste (modifiables ensuite) ;
+      // ajouter ou retirer un parcours à mélanger garde les réglages en place.
+      const nouveauPrincipal = parcours && (!partie.parcours || partie.parcours.id !== parcours.id);
+      const fusion = nouveauPrincipal ? { ...(parcours.reglages || {}), ...(reglages || {}) } : reglages;
       partie.configurer({ parcours, nbEquipes, couleurs, reglages: fusion, questions: parcours ? banque.questionsJouables() : undefined });
       sauverConfig();
     });
@@ -475,7 +480,7 @@ io.on('connection', (socket) => {
     modif('parcours:enregistrer', ({ parcours }) => banque.enregistrerParcours(parcours));
     modif('parcours:dupliquer', ({ id }) => banque.dupliquerParcours(id));
     modif('parcours:supprimer', ({ id }) => {
-      if (partie.parcours && partie.parcours.id === id && partie.etat !== 'lobby') {
+      if (idsDuParcours(partie.parcours).includes(id) && partie.etat !== 'lobby') {
         throw new ErreurBanque('Ce parcours est utilisé par la course en cours : arrêtez-la avant de le supprimer.');
       }
       return banque.supprimerParcours(id);

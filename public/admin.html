@@ -7,7 +7,7 @@
 <link rel="icon" href="/assets/robots/robot-verte-normal.svg">
 <link rel="stylesheet" href="/fonts/polices.css?v=4">
 <link rel="stylesheet" href="/css/commun.css?v=6">
-<link rel="stylesheet" href="/css/admin.css?v=25">
+<link rel="stylesheet" href="/css/admin.css?v=26">
 <link rel="stylesheet" href="/css/admin-banque.css?v=14">
 </head>
 <body>
@@ -56,7 +56,11 @@
       <datalist id="liste-classes"></datalist>
 
       <div class="champ"><label for="parcours">Parcours</label>
-        <select id="parcours"></select><span class="aide" id="info-parcours"></span></div>
+        <select id="parcours"></select><span class="aide" id="info-parcours"></span>
+        <details class="melange-parcours" id="melange-parcours"><summary>Mélanger avec d'autres parcours</summary>
+          <div class="autres-parcours" id="autres-parcours"></div>
+          <span class="aide">Grande course : les questions des parcours cochés s'ajoutent à celles du parcours choisi et sont posées mélangées entre elles.</span>
+        </details></div>
 
       <div class="champ"><label>Ambiance de saison</label><div class="choix-ambiance" id="ambiances"></div>
         <span class="aide">Décor du projecteur et des écrans élèves, obstacles et solutions du thème (modifiables ensuite).</span></div>
@@ -225,7 +229,7 @@ Notions : angle de 0 à 180°, attendre entre deux positions, boucle répéter, 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/commun.js?v=7"></script>
 <script src="/js/blocs.js?v=6"></script>
-<script src="/js/admin.js?v=117"></script>
+<script src="/js/admin.js?v=118"></script>
 <script src="/js/admin-questions.js?v=10"></script>
 <script src="/js/admin-parcours.js?v=8"></script>
 <script src="/js/admin-fichiers.js?v=4"></script>

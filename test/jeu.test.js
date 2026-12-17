@@ -686,6 +686,16 @@ test('arrivée par une case turbo : la course se termine', () => {
   assert.equal(p.equipes[0].position, 10);
 });
 
+test('grande course : les questions de plusieurs parcours sont posées mélangées entre elles', () => {
+  const parcours = { id: 'p1', ids: ['p1', 'p2'], nom: 'A + B', ordre_aleatoire: true, questions: QUESTIONS.map((q) => q.id) };
+  const p = new Partie({ questions: QUESTIONS, parcours, nbEquipes: 2, paires: PAIRES_CHANTIER });
+  assert.equal(p.questions.length, QUESTIONS.length);
+  assert.deepEqual(p.vueAdmin().parcoursIds, ['p1', 'p2']);
+  const ordres = new Set();
+  for (let i = 0; i < 20; i++) ordres.add(p.nouveauTour({ fautes: new Set(), question: null }).join());
+  assert.ok(ordres.size > 1, 'ordre tiré au hasard à chaque tour');
+});
+
 test('le professeur renomme une équipe sans changer sa couleur', () => {
   const { p } = nouvellePartie();
   p.renommerEquipe(0, '  Les   Fusées ');

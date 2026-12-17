@@ -934,6 +934,7 @@ class Partie extends EventEmitter {
       ...pub,
       reglagesComplets: this.reglages,
       parcoursId: this.parcours ? this.parcours.id : null,
+      parcoursIds: this.parcours ? this.parcours.ids || [this.parcours.id] : [],
       nbQuestionsJouables: this.questions.length,
     };
   }

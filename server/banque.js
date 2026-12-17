@@ -180,6 +180,26 @@ class Banque {
   question(id) { return this.questions.find((q) => q.id === id) || null; }
   unParcours(id) { return this.parcours.find((p) => p.id === id) || null; }
 
+  /**
+   * Parcours d'une course à partir d'un ou plusieurs parcours choisis par le professeur.
+   * Un seul : le parcours lui-même. Plusieurs : une « grande course » qui réunit leurs questions
+   * (sans doublon) et les pose toujours mélangées entre elles ; réglages et identifiant du premier.
+   * Aucun parcours valable : le premier de la banque.
+   */
+  composerParcours(ids) {
+    const choisis = [...new Set(liste(ids))].map((id) => this.unParcours(id)).filter(Boolean);
+    if (choisis.length <= 1) return choisis[0] || this.parcours[0] || null;
+    const [premier] = choisis;
+    return {
+      id: premier.id,
+      ids: choisis.map((p) => p.id),
+      nom: choisis.map((p) => p.nom).join(' + ').slice(0, MAX.nom),
+      ordre_aleatoire: true,
+      questions: [...new Set(choisis.flatMap((p) => p.questions))],
+      reglages: premier.reglages,
+    };
+  }
+
   /** Questions jouables d'un parcours (incomplètes écartées). */
   questionsJouables() {
     return this.questions.filter((q) => !probleme(q)).map(versionJouable);
