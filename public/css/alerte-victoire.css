@@ -1,0 +1,73 @@
+/* Écran élève : alerte « victoire proche » (voir public/js/alerte-victoire.js).
+ * --c : couleur de l'équipe concernée, --t : couleur de texte lisible sur --c. */
+#calque-victoire { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 55; }
+.alerte-victoire {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 0;
+  background: radial-gradient(circle at center, rgba(224, 54, 44, .10), rgba(224, 54, 44, .38) 80%); animation: fondu-in 150ms ease-out both;
+}
+.alerte-victoire.nous { background: radial-gradient(circle at center, rgba(242, 183, 5, .12), rgba(22, 163, 74, .40) 80%); }
+.alerte-victoire.sortie { animation: fondu-out 400ms ease-in forwards; }
+
+/* Bandes de chantier qui défilent au-dessus et au-dessous de la carte */
+.bande-chantier { height: 34px; border-block: 4px solid var(--encre);
+  background: repeating-linear-gradient(-45deg, var(--jaune) 0 26px, var(--encre) 26px 52px) 0 0/148px 34px;
+  animation: defile-bande 700ms linear infinite, entre-gauche 350ms cubic-bezier(.2, 1.2, .5, 1) both; }
+.bande-chantier.bas { animation: defile-bande 700ms linear infinite reverse, entre-droite 350ms cubic-bezier(.2, 1.2, .5, 1) both; }
+.nous .bande-chantier { background-image: repeating-conic-gradient(var(--encre) 0 25%, #fff 0 50%); background-size: 34px 34px; }
+@keyframes defile-bande { to { background-position: 148px 0; } }
+@keyframes entre-gauche { from { transform: translateX(-100%); } }
+@keyframes entre-droite { from { transform: translateX(100%); } }
+
+.carte-victoire {
+  display: flex; align-items: center; gap: 22px; padding: 18px 36px; background: var(--c); color: var(--t);
+  border-block: 5px solid var(--encre); animation: tampon 480ms 120ms cubic-bezier(.2, 1.6, .5, 1) both;
+}
+@keyframes tampon { from { transform: scale(1.8) rotate(-3deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.robot-victoire { flex: none; background: #fff; border: 4px solid var(--encre); border-radius: 50%; padding: 6px; box-shadow: 0 6px 0 var(--encre);
+  display: flex; animation: r-agite 260ms ease-in-out infinite alternate; }
+.textes-victoire { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.titre-victoire { font-family: var(--f-titre); font-weight: 800; font-size: 68px; line-height: 1; letter-spacing: .02em;
+  color: var(--jaune); -webkit-text-stroke: 4px var(--encre); paint-order: stroke fill; text-shadow: 5px 6px 0 var(--encre);
+  animation: pulse-titre 520ms ease-in-out infinite alternate; transform-origin: left center; }
+.nous .titre-victoire { color: #fff; }
+@keyframes pulse-titre { to { transform: scale(1.06) rotate(-1deg); } }
+.texte-victoire { font-family: var(--f-titre); font-weight: 800; font-size: 32px; line-height: 1.15; }
+.sous-victoire { display: inline-block; align-self: flex-start; font-weight: 700; font-size: 19px; background: #fff; color: var(--encre);
+  border: 3px solid var(--encre); border-radius: 10px; padding: 3px 12px; box-shadow: 0 4px 0 var(--encre); }
+.drapeau-victoire { flex: none; width: 74px; height: 74px; border: 4px solid var(--encre); border-radius: 10px;
+  background: repeating-conic-gradient(var(--encre) 0 25%, #fff 0 50%) 0 0/24px 24px; animation: r-agite 320ms ease-in-out infinite alternate; }
+
+/* Gyrophares dans les coins hauts */
+.gyro { position: absolute; top: -140px; width: 420px; height: 420px; border-radius: 50%; opacity: .55;
+  background: conic-gradient(from 0deg, rgba(224, 54, 44, .95) 0 40deg, transparent 40deg 180deg, rgba(224, 54, 44, .95) 180deg 220deg, transparent 220deg);
+  animation: gyro 600ms linear infinite; }
+.gyro.gauche { left: -150px; }
+.gyro.droite { right: -150px; animation-direction: reverse; }
+.nous .gyro { background: conic-gradient(from 0deg, rgba(242, 183, 5, .95) 0 40deg, transparent 40deg 180deg, rgba(22, 163, 74, .9) 180deg 220deg, transparent 220deg); }
+@keyframes gyro { to { transform: rotate(360deg); } }
+
+/* Balle de match : tout tremble un peu plus */
+.niveau-2 .carte-victoire { animation: tampon 480ms 120ms cubic-bezier(.2, 1.6, .5, 1) both, vibre 160ms 600ms linear 8; }
+@keyframes vibre { 25% { translate: -4px 2px; } 50% { translate: 3px -2px; } 75% { translate: -2px 1px; } }
+body.alerte-choc #ecran-jeu { animation: choc 450ms ease-out; }
+
+/* Mini-piste du bandeau : zone finale hachurée et équipes qui y sont */
+.mini-rail .zone-finale { position: absolute; right: 0; top: 4px; bottom: 4px; border-radius: 3px; opacity: .35;
+  background: repeating-linear-gradient(-45deg, var(--alerte) 0 4px, transparent 4px 8px); }
+.ligne-piste.proche .nom { color: var(--alerte); font-weight: 800; animation: clignote-nom 700ms ease-in-out infinite alternate; }
+.ligne-piste.proche.moi .nom { color: #15803D; }
+@keyframes clignote-nom { to { opacity: .45; } }
+.mini-rail .tag-proche { position: absolute; top: 0; transform: translateX(-34px); font-size: 11px; font-weight: 800; background: var(--alerte); color: #fff;
+  border: 1.5px solid var(--encre); border-radius: 4px; padding: 0 4px; line-height: 1.3; white-space: nowrap; }
+.moi .mini-rail .tag-proche { background: #16A34A; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bande-chantier, .carte-victoire, .robot-victoire, .titre-victoire, .drapeau-victoire, .gyro, .ligne-piste.proche .nom,
+  body.alerte-choc #ecran-jeu { animation: none !important; }
+  .gyro { display: none; }
+}
+@media (max-width: 1100px) {
+  .titre-victoire { font-size: 48px; }
+  .texte-victoire { font-size: 24px; }
+  .robot-victoire svg, .robot-victoire img { width: 64px; height: 64px; }
+}
