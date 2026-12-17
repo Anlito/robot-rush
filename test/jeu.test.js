@@ -695,3 +695,34 @@ test('grande course : les questions de plusieurs parcours sont posées mélangé
   for (let i = 0; i < 20; i++) ordres.add(p.nouveauTour({ fautes: new Set(), question: null }).join());
   assert.ok(ordres.size > 1, 'ordre tiré au hasard à chaque tour');
 });
+
+test('le professeur renomme une équipe sans changer sa couleur', () => {
+  const { p } = nouvellePartie();
+  p.renommerEquipe(0, '  Les   Fusées ');
+  assert.equal(p.equipes[0].nom, 'Les Fusées');
+  assert.equal(p.equipes[0].couleurNom, 'Rouge');
+  assert.equal(p.vuePublique().equipes[0].couleurNom, 'Rouge');
+  assert.throws(() => p.renommerEquipe(1, 'les fusées'), /déjà/);
+  assert.throws(() => p.renommerEquipe(1, 'Un nom beaucoup trop long'), /trop long/);
+  // Changer les couleurs garde l'équipe renommée et ses élèves.
+  const nbAvant = p.joueurs.size;
+  p.changerCouleurs(['Rouge', 'Bleue', 'Verte', 'Jaune']);
+  assert.equal(p.equipes[0].nom, 'Les Fusées');
+  assert.equal(p.joueurs.size, nbAvant);
+  p.renommerEquipe(0, '');
+  assert.equal(p.equipes[0].nom, 'Rouge');
+});
+
+test('pénalité : l\'équipe recule, sans passer sous le départ', () => {
+  const { p, j } = nouvellePartie();
+  assert.throws(() => p.penaliser(0, 2), /pendant la course/);
+  p.demarrer({ forcer: true });
+  p.equipes[1].position = 5;
+  assert.equal(p.penaliser(1, 3).recul, 3);
+  assert.equal(p.equipes[1].position, 2);
+  assert.equal(p.penaliser(1, 3).recul, 2);
+  assert.equal(p.equipes[1].position, 0);
+  assert.equal(p.fil[0].type, 'penalite');
+  assert.throws(() => p.penaliser(1, 9), /1 à 5/);
+  assert.ok(j);
+});

@@ -15,6 +15,8 @@ const ETATS = { LOBBY: 'lobby', EN_COURS: 'en_cours', PAUSE: 'pause', TERMINEE: 
 const TAILLE_FIL = 20;
 const DUREE_SUCCES_MS = 1000;
 const LONGUEUR_PSEUDO = 16;
+const LONGUEUR_NOM_EQUIPE = 14;
+const PENALITE_MAX = 5;
 
 /** Pseudo probablement inapproprié : signalé au professeur, jamais refusé automatiquement. */
 /** Liste de noms d'équipe valable : entre 2 et 8, tous connus, sans doublon. */
@@ -148,10 +150,10 @@ class Partie extends EventEmitter {
    */
   changerCouleurs(noms) {
     const anciennes = this.equipes || [];
-    const pris = new Set(anciennes.filter((e) => noms.includes(e.nom)).map((e) => e.code));
+    const pris = new Set(anciennes.filter((e) => noms.includes(e.couleurNom)).map((e) => e.code));
     const nouvelId = new Map();
     this.equipes = noms.map((nom, i) => {
-      const ancienne = anciennes.find((e) => e.nom === nom);
+      const ancienne = anciennes.find((e) => e.couleurNom === nom);
       if (ancienne) { nouvelId.set(ancienne.id, i); return { ...ancienne, id: i }; }
       const code = this.nouveauxCodes(1, pris)[0];
       pris.add(code);
@@ -164,10 +166,45 @@ class Partie extends EventEmitter {
     }
   }
 
+  /** Le professeur renomme une équipe (à tout moment). Nom vide : retour au nom de la couleur. */
+  renommerEquipe(equipeId, nom) {
+    const e = this.equipes[Number(equipeId)];
+    if (!e) erreur('Équipe inconnue.');
+    const propre = String(nom || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim() || e.couleurNom;
+    if (propre.length > LONGUEUR_NOM_EQUIPE) erreur(`Nom trop long (${LONGUEUR_NOM_EQUIPE} caractères maximum).`);
+    if (this.equipes.some((x) => x !== e && x.nom.toLowerCase() === propre.toLowerCase())) erreur(`Une autre équipe s'appelle déjà « ${propre} ».`);
+    if (propre === e.nom) return {};
+    const ancien = e.nom;
+    e.nom = propre;
+    if (this.etat !== ETATS.LOBBY) {
+      this.ajouterFil({ type: 'renomme', equipe: e.id, texte: `L'équipe ${ancien} s'appelle maintenant ${propre}` });
+    }
+    this.emit('change');
+    for (const j of this.joueurs.values()) if (j.equipeId === e.id) this.emit('joueur', j.jeton);
+    return {};
+  }
+
+  /** Pénalité du professeur : l'équipe recule de n cases (sans passer sous le départ). */
+  penaliser(equipeId, cases) {
+    if (this.etat !== ETATS.EN_COURS && this.etat !== ETATS.PAUSE) erreur('Une pénalité se donne pendant la course.');
+    const e = this.equipes[Number(equipeId)];
+    if (!e) erreur('Équipe inconnue.');
+    const n = Number(cases);
+    if (!Number.isInteger(n) || n < 1 || n > PENALITE_MAX) erreur(`Pénalité de 1 à ${PENALITE_MAX} cases.`);
+    const recul = Math.min(n, e.position);
+    e.position -= recul;
+    const texte = recul ? `Pénalité : ${e.nom} recule de ${recul} case${recul > 1 ? 's' : ''}` : `Pénalité pour ${e.nom} (déjà au départ)`;
+    this.ajouterFil({ type: 'penalite', equipe: e.id, cases: recul, texte });
+    this.emit('alerte', e.id, { type: 'penalite', texte: recul ? `Le professeur vous fait reculer de ${recul} case${recul > 1 ? 's' : ''}` : 'Pénalité du professeur' });
+    this.emit('change');
+    return { recul };
+  }
+
   equipeNeuve(modele, id, code) {
     return {
       id,
       ...modele,
+      couleurNom: modele.nom, // couleur du modèle (fixe) ; nom peut être changé par le professeur
       code,
       position: 0,
       stock: this.stockVide(),
@@ -185,7 +222,7 @@ class Partie extends EventEmitter {
     const anciennes = this.equipes || [];
     const codes = this.nouveauxCodes(n);
     this.equipes = this.modelesEquipes(n).map((modele, i) => this.equipeNeuve(modele, i, anciennes[i] ? anciennes[i].code : codes[i]));
-    this.choixCouleurs = this.equipes.map((e) => e.nom);
+    this.choixCouleurs = this.equipes.map((e) => e.couleurNom);
     // Codes uniques même en gardant les anciens.
     const vus = new Set();
     for (const e of this.equipes) {
@@ -842,7 +879,7 @@ class Partie extends EventEmitter {
       cases: this.cases,
       paires: this.paires,
       equipes: this.equipes.map((e) => ({
-        id: e.id, nom: e.nom, couleur: e.couleur, symbole: e.symbole, texte: e.texte, clair: e.clair,
+        id: e.id, nom: e.nom, couleurNom: e.couleurNom, couleur: e.couleur, symbole: e.symbole, texte: e.texte, clair: e.clair,
         code: avecCodes ? e.code : undefined,
         position: e.position,
         stock: e.stock,

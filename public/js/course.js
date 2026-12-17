@@ -41,15 +41,16 @@
   // Noms d'équipe en gras dans les messages du fil.
   function texteFil(f) {
     let t = esc(f.texte);
-    for (const e of etat.equipes) t = t.replace(new RegExp(`\\b${e.nom}\\b( !)?`, 'g'), (m) => `<b>${m}</b>`);
+    for (const e of etat.equipes) t = t.split(esc(e.nom)).join(`<b>${esc(e.nom)}</b>`);
     return t;
   }
   // Cases spéciales, séries et aspiration : petits pictogrammes.
-  const PICTOS = { turbo: '🚀', bouclier: '🛡️', coffre: '🎁', serie: '🔥', aspiration: '💨' };
+  const PICTOS = { turbo: '🚀', bouclier: '🛡️', coffre: '🎁', serie: '🔥', aspiration: '💨', penalite: '⛔', renomme: '✎' };
   const picto = (cle, taille) => `<span class="picto" style="font-size:${Math.round(taille * 0.8)}px;width:${taille}px">${PICTOS[cle]}</span>`;
   function iconeFil(f, taille) {
     if (f.type === 'case' && f.case !== 'coffre') return picto(f.case, taille);
     if (f.type === 'serie' || f.type === 'aspiration') return picto(f.type, taille);
+    if (f.type === 'penalite' || f.type === 'renomme') return picto(f.type, taille);
     const id = f.type === 'attaque' || f.type === 'repart' ? f.obstacle : f.solution;
     return id ? icone(id, taille) : `<span style="width:${taille}px"></span>`;
   }

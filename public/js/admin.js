@@ -248,11 +248,11 @@
   el('#couleurs-equipes').addEventListener('click', (ev) => {
     const b = ev.target.closest('button[data-nom]');
     if (!b || b.disabled) return;
-    const noms = etat.equipes.map((e) => e.nom);
+    const noms = etat.equipes.map((e) => e.couleurNom);
     const nom = b.dataset.nom;
     if (noms.includes(nom)) {
-      const equipe = etat.equipes.find((e) => e.nom === nom);
-      if (equipe.eleves.length && !confirm(`${equipe.eleves.length} élève(s) de l'équipe ${nom} devront rejoindre une autre équipe. Continuer ?`)) return;
+      const equipe = etat.equipes.find((e) => e.couleurNom === nom);
+      if (equipe.eleves.length && !confirm(`${equipe.eleves.length} élève(s) de l'équipe ${equipe.nom} devront rejoindre une autre équipe. Continuer ?`)) return;
       configurer({ couleurs: noms.filter((n) => n !== nom) });
     } else {
       configurer({ couleurs: [...noms, nom] });
@@ -318,7 +318,7 @@
       return `<button type="button" data-ambiance="${esc(a.id)}" class="${actif ? 'actif' : ''}" aria-pressed="${actif}" ${lobby ? '' : 'disabled'}>
         <span class="emoji-ambiance" aria-hidden="true">${IMAGES_AMBIANCE[a.id] || '✨'}</span><span>${esc(a.nom)}</span></button>`;
     }).join('');
-    const choisis = etat.equipes.map((e) => e.nom);
+    const choisis = etat.equipes.map((e) => e.couleurNom);
     el('#couleurs-equipes').innerHTML = (donnees.modelesEquipes || []).map((m) => {
       const actif = choisis.includes(m.nom);
       const bloque = !lobby || (actif && choisis.length <= 2);
@@ -418,6 +418,18 @@
   el('#equipes').addEventListener('click', (ev) => {
     const r = ev.target.closest('button[data-retirer]');
     if (r && confirm(`Retirer « ${r.dataset.pseudo} » de la partie ? L'élève devra revenir avec un autre pseudo.`)) action('retirerEleve', { jeton: r.dataset.retirer });
+    const n = ev.target.closest('button[data-renommer]');
+    if (n) {
+      const e = etat.equipes[Number(n.dataset.renommer)];
+      const nom = prompt(`Nouveau nom de l'équipe ${e.nom} (14 caractères maximum, vide = « ${e.couleurNom} ») :`, e.nom);
+      if (nom !== null) action('renommerEquipe', { equipeId: e.id, nom });
+    }
+    const pe = ev.target.closest('button[data-penalite]');
+    if (pe) {
+      const e = etat.equipes[Number(pe.dataset.equipe)];
+      const c = Number(pe.dataset.penalite);
+      if (confirm(`Pénalité : l'équipe ${e.nom} recule de ${c} case${c > 1 ? 's' : ''} ?`)) action('penalite', { equipeId: e.id, cases: c });
+    }
     const s = ev.target.closest('button[data-signaler]');
     if (s) action('signalerEleve', { jeton: s.dataset.signaler, signale: s.dataset.actif !== '1' });
   });
@@ -443,10 +455,15 @@
     el('#equipes').innerHTML = etat.equipes.map((e) => {
       const stock = Object.entries(e.stock).filter(([, n]) => n > 0).map(([id, n]) => `${icone(id, 18)}${n}`).join(' ');
       return `<div class="carte-equipe">
-        <div class="entete" style="background:${e.couleur};color:${e.texte}">${pastille(e.symbole, 26)}<b>${esc(e.nom)}</b><span class="code">${esc(e.code)}</span></div>
+        <div class="entete" style="background:${e.couleur};color:${e.texte}">${pastille(e.symbole, 26)}<b>${esc(e.nom)}</b>
+          <button type="button" class="mini-bouton renommer" data-renommer="${e.id}" title="Renommer l'équipe" aria-label="Renommer l'équipe ${esc(e.nom)}">✎</button>
+          <span class="code">${esc(e.code)}</span></div>
         ${etat.etat !== 'lobby' ? `<div class="infos"><span>${e.position} / ${L}</span>
           ${e.blocage ? `<span class="bloquee">bloquée · ${esc(e.blocage.obstacle)}</span>` : '<span>libre</span>'}
           ${stock ? `<span style="display:flex;align-items:center;gap:2px">${stock}</span>` : ''}</div>` : ''}
+        ${etat.etat === 'en_cours' || etat.etat === 'pause' ? `<div class="penalites"><span>Pénalité :</span>
+          ${[1, 2, 3].map((c) => `<button type="button" class="bouton-penalite" data-penalite="${c}" data-equipe="${e.id}"
+            title="L'équipe ${esc(e.nom)} recule de ${c} case${c > 1 ? 's' : ''}">−${c} case${c > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
         ${e.eleves.length ? `<div class="eleves">${e.eleves.map((j) => ligneEleve(j, e)).join('')}</div>` : '<p class="vide">Aucun élève pour l\'instant</p>'}
       </div>`;
     }).join('');

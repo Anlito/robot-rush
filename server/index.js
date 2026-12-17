@@ -398,7 +398,7 @@ io.on('connection', (socket) => {
     socket.emit('banque', vueBanque());
 
     function sauverConfig() {
-      Object.assign(config, { reglages: partie.reglages, nbEquipes: partie.equipes.length, couleurs: partie.equipes.map((e) => e.nom),
+      Object.assign(config, { reglages: partie.reglages, nbEquipes: partie.equipes.length, couleurs: partie.equipes.map((e) => e.couleurNom),
         parcoursId: partie.parcours ? partie.parcours.id : null, parcoursIds: idsDuParcours(partie.parcours), paires: partie.paires });
       stockage.sauver('config', config);
     }
@@ -520,6 +520,8 @@ io.on('connection', (socket) => {
     gerer(socket, 'regenererCodes', () => partie.regenererCodes());
     gerer(socket, 'retirerEleve', ({ jeton: j }) => partie.retirerEleve(j));
     gerer(socket, 'deplacerEleve', ({ jeton: j, equipeId }) => partie.deplacerEleve(j, equipeId));
+    gerer(socket, 'renommerEquipe', ({ equipeId, nom }) => partie.renommerEquipe(equipeId, nom));
+    gerer(socket, 'penalite', ({ equipeId, cases }) => partie.penaliser(equipeId, cases));
     gerer(socket, 'signalerEleve', ({ jeton: j, signale }) => partie.signalerEleve(j, signale));
     return;
   }
